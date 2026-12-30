@@ -1,0 +1,742 @@
+{
+  "schema_version": "1.0.0",
+  "engine": "Godot 4.8 (Mobile Vulkan / Forward+)",
+  "source_pipeline": "Meshy.ai (.glb / .fbx)",
+  "defaults": {
+    "target_fps": 60,
+    "material_type": "StandardMaterial3D",
+    "supports_orm_material": true,
+    "cull_mode": "back",
+    "depth_draw_mode": "opaque_only",
+    "transparency": "disabled",
+    "visual_layer_mask": 1,
+    "preserve_transform3d": true,
+    "preserve_physics_colliders": true
+  },
+  "material_presets": {
+    "character_pbr": {
+      "type": "StandardMaterial3D",
+      "orm_capable": true,
+      "roughness": 0.72,
+      "metallic": 0.12,
+      "normal_scale": 1.0,
+      "ao_light_affect": 0.65,
+      "use_embedded_textures": true,
+      "cull_mode": "back",
+      "depth_draw_mode": "opaque_only",
+      "transparency": "disabled"
+    },
+    "weapon_pbr": {
+      "type": "StandardMaterial3D",
+      "orm_capable": true,
+      "roughness": 0.42,
+      "metallic": 0.78,
+      "normal_scale": 1.0,
+      "ao_light_affect": 0.55,
+      "use_embedded_textures": true,
+      "cull_mode": "back",
+      "depth_draw_mode": "opaque_only",
+      "transparency": "disabled"
+    },
+    "prop_carbon_pbr": {
+      "type": "StandardMaterial3D",
+      "orm_capable": true,
+      "roughness": 0.3,
+      "metallic": 0.42,
+      "normal_scale": 1.15,
+      "clearcoat": 0.68,
+      "textures": {
+        "albedo": "res://assets/textures/carbon_albedo.png",
+        "normal": "res://assets/textures/carbon_normal.png",
+        "roughness": "res://assets/textures/carbon_roughness.png"
+      }
+    },
+    "prop_car_paint_pbr": {
+      "type": "StandardMaterial3D",
+      "orm_capable": true,
+      "roughness": 0.28,
+      "metallic": 0.76,
+      "normal_scale": 0.95,
+      "clearcoat": 0.78,
+      "textures": {
+        "albedo": "res://assets/textures/car_paint_albedo.png",
+        "normal": "res://assets/textures/car_paint_normal.png",
+        "roughness": "res://assets/textures/car_paint_roughness.png"
+      }
+    },
+    "prop_scratched_metal_pbr": {
+      "type": "StandardMaterial3D",
+      "orm_capable": true,
+      "roughness": 0.44,
+      "metallic": 0.7,
+      "normal_scale": 1.0,
+      "textures": {
+        "albedo": "res://assets/textures/titanium_scratched_albedo.png",
+        "normal": "res://assets/textures/titanium_scratched_normal.png",
+        "roughness": "res://assets/textures/titanium_scratched_roughness.png"
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "operator_707",
+      "category": "operator",
+      "team": "CT",
+      "display_name": "707",
+      "scene_node_name": "OperatorRig_707",
+      "source_model": "res://assets/characters/707.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_gign",
+      "category": "operator",
+      "team": "CT",
+      "display_name": "GIGN",
+      "scene_node_name": "OperatorRig_gign",
+      "source_model": "res://assets/characters/gign.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_sas",
+      "category": "operator",
+      "team": "CT",
+      "display_name": "SAS",
+      "scene_node_name": "OperatorRig_sas",
+      "source_model": "res://assets/characters/sas.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_sas2",
+      "category": "operator",
+      "team": "CT",
+      "display_name": "SAS 2",
+      "scene_node_name": "OperatorRig_sas2",
+      "source_model": "res://assets/characters/sas2.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_carrie",
+      "category": "operator",
+      "team": "T",
+      "display_name": "Carrie",
+      "scene_node_name": "OperatorRig_carrie",
+      "source_model": "res://assets/characters/carrie.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_karachenko",
+      "category": "operator",
+      "team": "T",
+      "display_name": "Karachenko",
+      "scene_node_name": "OperatorRig_karachenko",
+      "source_model": "res://assets/characters/karachenko.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "operator_lincoln",
+      "category": "operator",
+      "team": "T",
+      "display_name": "Lincoln",
+      "scene_node_name": "OperatorRig_lincoln",
+      "source_model": "res://assets/characters/lincoln.glb",
+      "skeleton_profile": "mixamo",
+      "retarget_source": "res://assets/characters/t_soldier_anim.glb",
+      "target_height_m": 1.78,
+      "material_preset": "character_pbr",
+      "custom_aabb": {
+        "pos": [
+          -1.25,
+          -0.25,
+          -1.25
+        ],
+        "size": [
+          2.5,
+          2.4,
+          2.5
+        ]
+      },
+      "extra_cull_margin": 1.5,
+      "preserve_collision": true,
+      "collision_capsule": {
+        "radius": 0.38,
+        "height": 1.78
+      }
+    },
+    {
+      "id": "weapon_glock",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_glock",
+      "source_model": "res://assets/arsenal/glb/glock.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_usps",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_usps",
+      "source_model": "res://assets/arsenal/glb/usps.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_p228",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_p228",
+      "source_model": "res://assets/arsenal/glb/p228.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_deagle",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_deagle",
+      "source_model": "res://assets/arsenal/glb/deagle.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_elite",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_elite",
+      "source_model": "res://assets/arsenal/glb/elite.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_fiveseven",
+      "category": "weapon",
+      "weapon_category": "pistol",
+      "scene_node_name": "Weapon_fiveseven",
+      "source_model": "res://assets/arsenal/glb/fiveseven.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_m3",
+      "category": "weapon",
+      "weapon_category": "shotgun",
+      "scene_node_name": "Weapon_m3",
+      "source_model": "res://assets/arsenal/glb/m3.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_xm1014",
+      "category": "weapon",
+      "weapon_category": "shotgun",
+      "scene_node_name": "Weapon_xm1014",
+      "source_model": "res://assets/arsenal/glb/xm1014.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_mac10",
+      "category": "weapon",
+      "weapon_category": "smg",
+      "scene_node_name": "Weapon_mac10",
+      "source_model": "res://assets/arsenal/glb/mac10.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_tmp",
+      "category": "weapon",
+      "weapon_category": "smg",
+      "scene_node_name": "Weapon_tmp",
+      "source_model": "res://assets/arsenal/glb/tmp.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_mp5",
+      "category": "weapon",
+      "weapon_category": "smg",
+      "scene_node_name": "Weapon_mp5",
+      "source_model": "res://assets/arsenal/glb/mp5.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_ump45",
+      "category": "weapon",
+      "weapon_category": "smg",
+      "scene_node_name": "Weapon_ump45",
+      "source_model": "res://assets/arsenal/glb/ump45.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_p90",
+      "category": "weapon",
+      "weapon_category": "smg",
+      "scene_node_name": "Weapon_p90",
+      "source_model": "res://assets/arsenal/glb/p90.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_galil",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_galil",
+      "source_model": "res://assets/arsenal/glb/galil.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_famas",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_famas",
+      "source_model": "res://assets/arsenal/glb/famas.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_ak47",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_ak47",
+      "source_model": "res://assets/arsenal/glb/ak47.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_m4a1s",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_m4a1s",
+      "source_model": "res://assets/arsenal/glb/m4a1s.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_sg552",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_sg552",
+      "source_model": "res://assets/arsenal/glb/sg552.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_aug",
+      "category": "weapon",
+      "weapon_category": "rifle",
+      "scene_node_name": "Weapon_aug",
+      "source_model": "res://assets/arsenal/glb/aug.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_ssg08",
+      "category": "weapon",
+      "weapon_category": "sniper",
+      "scene_node_name": "Weapon_ssg08",
+      "source_model": "res://assets/arsenal/glb/ssg08.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_awp",
+      "category": "weapon",
+      "weapon_category": "sniper",
+      "scene_node_name": "Weapon_awp",
+      "source_model": "res://assets/arsenal/glb/awp.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_sg550",
+      "category": "weapon",
+      "weapon_category": "sniper",
+      "scene_node_name": "Weapon_sg550",
+      "source_model": "res://assets/arsenal/glb/sg550.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_g3sg1",
+      "category": "weapon",
+      "weapon_category": "sniper",
+      "scene_node_name": "Weapon_g3sg1",
+      "source_model": "res://assets/arsenal/glb/g3sg1.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_m249",
+      "category": "weapon",
+      "weapon_category": "lmg",
+      "scene_node_name": "Weapon_m249",
+      "source_model": "res://assets/arsenal/glb/m249.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_knife",
+      "category": "weapon",
+      "weapon_category": "melee",
+      "scene_node_name": "Weapon_knife",
+      "source_model": "res://assets/arsenal/glb/knife.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_shield",
+      "category": "weapon",
+      "weapon_category": "tactical",
+      "scene_node_name": "Weapon_shield",
+      "source_model": "res://assets/arsenal/glb/shield.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_he",
+      "category": "weapon",
+      "weapon_category": "explosive",
+      "scene_node_name": "Weapon_he",
+      "source_model": "res://assets/arsenal/glb/he.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_flash",
+      "category": "weapon",
+      "weapon_category": "explosive",
+      "scene_node_name": "Weapon_flash",
+      "source_model": "res://assets/arsenal/glb/flash.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_smoke",
+      "category": "weapon",
+      "weapon_category": "explosive",
+      "scene_node_name": "Weapon_smoke",
+      "source_model": "res://assets/arsenal/glb/smoke.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "weapon_c4",
+      "category": "weapon",
+      "weapon_category": "explosive",
+      "scene_node_name": "Weapon_c4",
+      "source_model": "res://assets/arsenal/glb/c4.glb",
+      "material_preset": "weapon_pbr",
+      "preserve_collision": true,
+      "sockets": [
+        "muzzle",
+        "eject",
+        "grip"
+      ]
+    },
+    {
+      "id": "prop_cyber_car",
+      "category": "level_prop",
+      "scene_node_name": "CyberCars",
+      "source_model": "res://assets/props/meshy_cyber_car.glb",
+      "optional": true,
+      "material_preset": "prop_car_paint_pbr",
+      "preserve_collision": true,
+      "preserve_transform": true
+    },
+    {
+      "id": "prop_iso_container",
+      "category": "level_prop",
+      "scene_node_name": "ISOContainer_LongA",
+      "source_model": "res://assets/props/meshy_iso_container.glb",
+      "optional": true,
+      "material_preset": "prop_scratched_metal_pbr",
+      "preserve_collision": true,
+      "preserve_transform": true
+    },
+    {
+      "id": "prop_tactical_crate",
+      "category": "level_prop",
+      "scene_node_name": "TacticalCrate",
+      "source_model": "res://assets/props/meshy_tactical_crate.glb",
+      "optional": true,
+      "material_preset": "prop_carbon_pbr",
+      "preserve_collision": true,
+      "preserve_transform": true
+    }
+  ]
+}

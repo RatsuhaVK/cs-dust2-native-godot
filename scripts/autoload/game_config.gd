@@ -137,30 +137,30 @@ func apply_graphics_to_viewport() -> void:
 			vp.scaling_3d_scale = 1.0
 			vp.msaa_3d = Viewport.MSAA_4X if not is_mobile else Viewport.MSAA_2X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-			_apply_env(true, true, true, true, 0.72, 0.26)
+			_apply_env(not is_mobile, true, not is_mobile, not is_mobile, 0.72, 0.26)
 			_apply_shadows(true, 1.0)
-			_apply_planar_reflections(true, 448 if not is_mobile else 320, 2)
+			_apply_planar_reflections(true, 448 if not is_mobile else 320, 1 if not is_mobile else 2)
 		"high":
 			vp.scaling_3d_scale = 1.0 if not is_mobile else 0.90
 			vp.msaa_3d = Viewport.MSAA_2X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-			_apply_env(not is_mobile, true, not is_mobile, true, 0.64, 0.22)
+			_apply_env(not is_mobile, true, not is_mobile, not is_mobile, 0.64, 0.22)
 			_apply_shadows(true, 0.85)
-			_apply_planar_reflections(true, 384 if not is_mobile else 288, 2 if not is_mobile else 3)
+			_apply_planar_reflections(true, 384 if not is_mobile else 288, 1 if not is_mobile else 2)
 		"medium":
 			vp.scaling_3d_scale = 0.88 if not is_mobile else 0.82
 			vp.msaa_3d = Viewport.MSAA_DISABLED
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 			_apply_env(false, true, false, false, 0.56, 0.18)
-			_apply_shadows(true, 0.65)
-			_apply_planar_reflections(true, 288 if not is_mobile else 256, 3 if not is_mobile else 4)
+			_apply_shadows(true, 0.72)
+			_apply_planar_reflections(true, 288 if not is_mobile else 256, 2)
 		_: # low (Performance)
 			vp.scaling_3d_scale = 0.78 if not is_mobile else 0.72
 			vp.msaa_3d = Viewport.MSAA_DISABLED
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 			_apply_env(false, true, false, false, 0.34, 0.10)
 			_apply_shadows(false, 0.0)
-			_apply_planar_reflections(false, 192, 6)
+			_apply_planar_reflections(false, 192, 4)
 
 
 func _apply_env(ssr: bool, glow: bool, vol_fog: bool, ssao: bool, glow_intensity: float, glow_bloom: float = 0.22) -> void:
@@ -186,7 +186,8 @@ func _apply_shadows(enabled: bool, max_dist_scale: float) -> void:
 		return
 	_sun_light.shadow_enabled = enabled
 	if enabled:
-		_sun_light.directional_shadow_max_distance = 110.0 * max_dist_scale
+		var base_dist: float = 56.0 if is_mobile else 110.0
+		_sun_light.directional_shadow_max_distance = base_dist * max_dist_scale
 
 
 func get_telemetry_string() -> String:

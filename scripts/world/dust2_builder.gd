@@ -190,6 +190,8 @@ func _setup_environment_and_sky() -> void:
 	env.background_mode = Environment.BG_SKY
 
 	var sky := Sky.new()
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
 	_sky_mat = ShaderMaterial.new()
 	_sky_mat.shader = load("res://shaders/storm_sky.gdshader")
 	_sky_mat.set_shader_parameter("lightning_flash", 0.0)
@@ -249,22 +251,29 @@ func _setup_environment_and_sky() -> void:
 	sun_light.light_color = Color(1.0, 0.945, 0.845) # Warm cinema sun-break contrasting cool rain shadows
 	sun_light.light_energy = _base_sun_energy
 	sun_light.shadow_enabled = true
-	# Orthogonal 1-pass shadow on Mobile (4x faster than 4-splits!) vs 2-split CSM on PC
+	# Tuned anti-shimmer DirectionalLight3D shadows (zero texel crawl / water-wave shimmer on Mobile Vulkan!)
 	if GameConfig.is_mobile:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		sun_light.directional_shadow_max_distance = 72.0
+		sun_light.directional_shadow_max_distance = 56.0
 	else:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		sun_light.directional_shadow_max_distance = 115.0
-	sun_light.shadow_bias = 0.04
-	sun_light.shadow_normal_bias = 1.2
+		sun_light.directional_shadow_max_distance = 110.0
+	sun_light.directional_shadow_blend_splits = true
+	sun_light.directional_shadow_pancake_size = 22.0
+	sun_light.shadow_bias = 0.06
+	sun_light.shadow_normal_bias = 1.8
+	sun_light.shadow_blur = 1.2
 	sun_light.rotation_degrees = Vector3(-56.0, 39.0, 0.0)
 	add_child(sun_light)
 
 	var probe := ReflectionProbe.new()
-	probe.size = Vector3(135.0, 42.0, 135.0)
-	probe.position = Vector3(0.0, 12.0, 0.0)
-	probe.intensity = 1.1
+	probe.size = Vector3(145.0, 48.0, 145.0)
+	probe.position = Vector3(0.0, 14.0, 0.0)
+	probe.interior = false
+	probe.box_projection = false
+	probe.enable_shadows = false
+	probe.blend_distance = 8.0
+	probe.intensity = 0.55
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(probe)
 
@@ -282,7 +291,7 @@ func _create_pbr_materials() -> Dictionary:
 	if a_rgh: asphalt.set_shader_parameter("roughness_tex", a_rgh)
 	if a_msk: asphalt.set_shader_parameter("mask_tex", a_msk)
 	asphalt.set_shader_parameter("world_tile_size", 6.0)
-	asphalt.set_shader_parameter("rain_ripple_strength", 0.12 if GameConfig.is_mobile else 0.18)
+	asphalt.set_shader_parameter("rain_ripple_strength", 0.025 if GameConfig.is_mobile else 0.045)
 
 	# 1. Exact 1:1 Web Neo-Brutalist Rain-Dampened Concrete Walls & Decks
 	var wall := _make_pbr("wall_albedo.png", "wall_normal.png", "wall_roughness.png", 0.82, 0.14, 0.85, Vector3(0.25, 0.25, 0.25))
@@ -842,15 +851,15 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 		cone.position = Vector3(lx, fy + cm.height * 0.5, lz)
 		holder.add_child(cone)
 
-		# Key warm sodium & cyan streetlamp pools (6 on PC, 4 key pools on Mobile so wet puddles glow richly!)
+		# Respect Mobile Vulkan 8-OmniLight-per-mesh hardware limit: 6 on PC, max 3 static lamps on Mobile!
 		if bool(l.get("with_light", true)):
-			var allow_light: bool = (not GameConfig.is_mobile) or (mobile_lights_added < 4)
+			var allow_light: bool = (not GameConfig.is_mobile) or (mobile_lights_added < 3)
 			if allow_light:
 				mobile_lights_added += 1
 				var light := OmniLight3D.new()
 				light.light_color = col
-				light.light_energy = 2.8 if not GameConfig.is_mobile else 2.2
-				light.omni_range = 24.0 if not GameConfig.is_mobile else 19.0
+				light.light_energy = 2.6 if not GameConfig.is_mobile else 2.0
+				light.omni_range = 24.0 if not GameConfig.is_mobile else 18.0
 				light.shadow_enabled = false
 				light.position = Vector3(lx, ly - 0.45, lz)
 				holder.add_child(light)
@@ -898,9 +907,10 @@ func _build_planar_reflectors() -> void:
 	main_refl.setup(flat_road_rects, 0.016, puddle_mask, asphalt_normal, {
 		"resolution": res,
 		"tile_meters": 6.0,
-		"reflection_boost": 0.92,
+		"reflection_boost": 0.86,
+		"ripple_strength": 0.0025,
 		"min_camera_y": -0.35,
-		"frame_skip": 3 if GameConfig.is_mobile else 2,
+		"frame_skip": 2 if GameConfig.is_mobile else 1,
 		"frame_offset": 0,
 		"fog_color": Color(0.49, 0.57, 0.65),
 		"fog_near": 56.0,
@@ -915,9 +925,10 @@ func _build_planar_reflectors() -> void:
 	site_a_refl.setup([[15.2, 48.3, -48.3, -27.2]], 2.616, puddle_mask, asphalt_normal, {
 		"resolution": 256 if GameConfig.is_mobile else 384,
 		"tile_meters": 5.0,
-		"reflection_boost": 0.78,
+		"reflection_boost": 0.74,
+		"ripple_strength": 0.0025,
 		"min_camera_y": 1.5,
-		"frame_skip": 3 if GameConfig.is_mobile else 2,
+		"frame_skip": 2 if GameConfig.is_mobile else 1,
 		"frame_offset": 1,
 		"active_bounds": {"min_x": 4.0, "max_x": 52.0, "min_z": -52.0, "max_z": -10.0},
 		"fog_color": Color(0.49, 0.57, 0.65),

@@ -104,8 +104,10 @@ func _ready() -> void:
 
 
 func spawn_at(pos: Vector3, yaw_rad: float, target_site: String = "A") -> void:
-	global_position = pos
-	rotation.y = yaw_rad
+	top_level = false
+	scale = Vector3.ONE
+	global_position = pos if pos.is_finite() else Vector3(0.0, 0.2, 0.0)
+	rotation = Vector3(0.0, yaw_rad if is_finite(yaw_rad) else 0.0, 0.0)
 	velocity = Vector3.ZERO
 	alive = true
 	hp = 100

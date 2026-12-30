@@ -102,15 +102,22 @@ func set_weapon(weapon_id: String) -> void:
 
 
 func apply_network_state(st: Dictionary) -> void:
+	top_level = false
+	scale = Vector3.ONE
 	var nx: float = float(st.get("x", target_pos.x))
 	var ny: float = float(st.get("y", target_pos.y))
 	var nz: float = float(st.get("z", target_pos.z))
 	var next_p := Vector3(nx, ny, nz)
+	if not next_p.is_finite():
+		return
 	if target_pos == Vector3.ZERO or global_position.distance_to(next_p) > 8.0:
 		global_position = next_p
 	target_pos = next_p
-	target_yaw = float(st.get("yaw", target_yaw))
-	target_vel = Vector3(float(st.get("vx", 0.0)), float(st.get("vy", 0.0)), float(st.get("vz", 0.0)))
+	var nyaw: float = float(st.get("yaw", target_yaw))
+	if is_finite(nyaw):
+		target_yaw = nyaw
+	var nvel := Vector3(float(st.get("vx", 0.0)), float(st.get("vy", 0.0)), float(st.get("vz", 0.0)))
+	target_vel = nvel if nvel.is_finite() else Vector3.ZERO
 	if st.has("ground"):
 		on_ground = bool(st["ground"])
 	if st.has("crouch"):

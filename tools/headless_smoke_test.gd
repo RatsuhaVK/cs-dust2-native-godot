@@ -155,9 +155,68 @@ func _run_checks() -> void:
 	for b in main_inst.bots:
 		if b._anim_player != null and b._anim_player.has_animation("aim_crouch_idle") and b._anim_player.has_animation("aim_run"):
 			animated_bots += 1
+			# Step animation and verify Hips & Head are upright above ground (NOT -32m underground!)
+			b._anim_player.advance(0.1)
+			var sk: Skeleton3D = b._rig.get("skeleton", null)
+			if sk == null:
+				_fail("Bot %s missing Skeleton3D" % b.bot_name)
+				return
+			var hips_idx: int = -1
+			var head_idx: int = -1
+			for bi in sk.get_bone_count():
+				var bn := sk.get_bone_name(bi).to_lower()
+				if bn.ends_with("hips"): hips_idx = bi
+				elif bn.ends_with("head"): head_idx = bi
+			if hips_idx >= 0 and head_idx >= 0:
+				var hips_w: Vector3 = sk.global_transform * sk.get_bone_global_pose(hips_idx).origin
+				var head_w: Vector3 = sk.global_transform * sk.get_bone_global_pose(head_idx).origin
+				var rel_hips_y: float = hips_w.y - b.global_position.y
+				var rel_head_y: float = head_w.y - b.global_position.y
+				if rel_hips_y < 0.35 or rel_hips_y > 1.35:
+					_fail("Bot %s Hips height out of bounds: %.2fm (expected 0.35..1.35m)" % [b.bot_name, rel_hips_y])
+					return
+				if rel_head_y < rel_hips_y + 0.30:
+					_fail("Bot %s Head not upright above Hips: head=%.2fm hips=%.2fm" % [b.bot_name, rel_head_y, rel_hips_y])
+					return
+			# Verify custom_aabb & layers on skinned MeshInstance3D
+			var found_mesh := false
+			for ch in sk.get_children():
+				if ch is MeshInstance3D:
+					found_mesh = true
+					var mi := ch as MeshInstance3D
+					if not mi.visible or mi.layers != 1 or mi.custom_aabb.size.y < 2.0:
+						_fail("Bot %s MeshInstance3D failed visibility/AABB/layer guard" % b.bot_name)
+						return
+			if not found_mesh:
+				_fail("Bot %s missing MeshInstance3D under Skeleton3D" % b.bot_name)
+				return
 	if animated_bots == 0:
 		_fail("No bots received retargeted Mixamo animations")
 		return
+
+	# Verify anti-water-shimmer Sky IBL & shadow settings
+	if world.world_env.environment.sky.process_mode != Sky.PROCESS_MODE_QUALITY:
+		_fail("Sky.process_mode must be PROCESS_MODE_QUALITY to prevent realtime IBL water-shimmer")
+		return
+
+	# Verify Meshy.ai Asset Relinker preserves Transform3D & CollisionShape3D and applies unified PBR material
+	var relink_test_root := Node3D.new()
+	var mock_prop := StaticBody3D.new()
+	mock_prop.name = "MockMeshyProp"
+	mock_prop.transform = Transform3D(Basis(), Vector3(5.0, 1.0, -3.0))
+	mock_prop.set_meta("meshy_asset_id", "operator_gign")
+	var mock_col := CollisionShape3D.new()
+	mock_col.name = "PreservedCollider"
+	mock_prop.add_child(mock_col)
+	relink_test_root.add_child(mock_prop)
+	var relink_rep := MeshyAssetRelinker.relink_scene(relink_test_root, "res://assets/assets_manifest.json", false)
+	if int(relink_rep.get("relinked", 0)) != 1 or not (relink_rep.get("errors", []) as Array).is_empty():
+		_fail("MeshyAssetRelinker failed: " + str(relink_rep))
+		return
+	if mock_prop.transform.origin.distance_to(Vector3(5.0, 1.0, -3.0)) > 0.001 or mock_prop.get_node_or_null("PreservedCollider") == null:
+		_fail("MeshyAssetRelinker broke Transform3D or CollisionShape3D preservation")
+		return
+	relink_test_root.queue_free()
 
 	# Verify full Buy Menu populates >= 20 items (6 gear + >=18 CT/ANY weapons)
 	main_inst.hud._populate_buy_grid()
@@ -197,7 +256,7 @@ func _run_checks() -> void:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: v1.5.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d ws=%s callout=%s" % [
+	print("VERIFICATION_PASS: v1.6.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d meshy_relink=OK ws=%s callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
 		wav_count, expected_textures.size(), world.waypoints.size(), world.doors.size(),
 		world.reflectors.size(), world.placement_warnings.size(), world.glass_panes.size(),
