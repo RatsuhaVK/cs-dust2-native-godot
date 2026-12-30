@@ -284,13 +284,13 @@ func _build_hud_ui() -> void:
 	score_label.add_theme_font_size_override("font_size", 18)
 	top_bar.add_child(score_label)
 
-	# Top-right Killfeed
+	# Top-right Killfeed (placed cleanly below Menu / Buy buttons!)
 	killfeed_box = VBoxContainer.new()
 	killfeed_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	killfeed_box.offset_left = -340
+	killfeed_box.offset_left = -360
 	killfeed_box.offset_right = -14
-	killfeed_box.offset_top = 14
-	killfeed_box.offset_bottom = 220
+	killfeed_box.offset_top = 68
+	killfeed_box.offset_bottom = 260
 	killfeed_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_panel.add_child(killfeed_box)
 

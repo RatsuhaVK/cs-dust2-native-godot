@@ -153,9 +153,9 @@ func _run_checks() -> void:
 
 	var animated_bots: int = 0
 	for b in main_inst.bots:
-		if b._anim_player != null and b._anim_player.has_animation("aim_crouch_idle") and b._anim_player.has_animation("aim_run"):
+		if b._anim_player != null and b._anim_player.has_animation("tactical_idle") and b._anim_player.has_animation("tactical_run"):
 			animated_bots += 1
-			# Step animation and verify Hips & Head are upright above ground (NOT -32m underground!)
+			# Step upright tactical_idle animation and verify Hips (0.75..1.35m -> standing, NOT kneeling!) & Head upright
 			b._anim_player.advance(0.1)
 			var sk: Skeleton3D = b._rig.get("skeleton", null)
 			if sk == null:
@@ -172,26 +172,30 @@ func _run_checks() -> void:
 				var head_w: Vector3 = sk.global_transform * sk.get_bone_global_pose(head_idx).origin
 				var rel_hips_y: float = hips_w.y - b.global_position.y
 				var rel_head_y: float = head_w.y - b.global_position.y
-				if rel_hips_y < 0.35 or rel_hips_y > 1.35:
-					_fail("Bot %s Hips height out of bounds: %.2fm (expected 0.35..1.35m)" % [b.bot_name, rel_hips_y])
+				if rel_hips_y < 0.70 or rel_hips_y > 1.35:
+					_fail("Bot %s Hips height out of upright tactical range: %.2fm (expected 0.70..1.35m)" % [b.bot_name, rel_hips_y])
 					return
-				if rel_head_y < rel_hips_y + 0.30:
+				if rel_head_y < rel_hips_y + 0.35:
 					_fail("Bot %s Head not upright above Hips: head=%.2fm hips=%.2fm" % [b.bot_name, rel_head_y, rel_hips_y])
 					return
-			# Verify custom_aabb & layers on skinned MeshInstance3D
+			# Verify weapon mount aims horizontally forward (NOT pointing straight up at +-PI/2!)
+			if b._weapon_mount == null or absf(b._weapon_mount.rotation.x) > 0.55 or absf(b._weapon_mount.rotation.z) > 0.25:
+				_fail("Bot %s weapon barrel not horizontal! rot=%s" % [b.bot_name, str(b._weapon_mount.rotation)])
+				return
+			# Verify custom_aabb & Layer 2 on skinned MeshInstance3D
 			var found_mesh := false
 			for ch in sk.get_children():
 				if ch is MeshInstance3D:
 					found_mesh = true
 					var mi := ch as MeshInstance3D
-					if not mi.visible or mi.layers != 1 or mi.custom_aabb.size.y < 2.0:
+					if not mi.visible or mi.layers != OperatorCatalog.OPERATOR_VISUAL_LAYER or mi.custom_aabb.size.y < 2.0:
 						_fail("Bot %s MeshInstance3D failed visibility/AABB/layer guard" % b.bot_name)
 						return
 			if not found_mesh:
 				_fail("Bot %s missing MeshInstance3D under Skeleton3D" % b.bot_name)
 				return
 	if animated_bots == 0:
-		_fail("No bots received retargeted Mixamo animations")
+		_fail("No bots received retargeted Mixamo tactical animations")
 		return
 
 	# Verify anti-water-shimmer Sky IBL & shadow settings
@@ -256,7 +260,7 @@ func _run_checks() -> void:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: v1.6.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d meshy_relink=OK ws=%s callout=%s" % [
+	print("VERIFICATION_PASS: v1.7.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d meshy_relink=OK ws=%s callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
 		wav_count, expected_textures.size(), world.waypoints.size(), world.doors.size(),
 		world.reflectors.size(), world.placement_warnings.size(), world.glass_panes.size(),

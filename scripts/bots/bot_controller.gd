@@ -29,6 +29,7 @@ var attack_target_site: String = "A"
 var _rig: Dictionary = {}
 var _anim_player: AnimationPlayer = null
 var _current_anim: String = ""
+var _rh_attach: BoneAttachment3D = null
 var _weapon_mount: Node3D = null
 var _c4_pack: Node3D = null
 var _col_shape: CollisionShape3D = null
@@ -70,22 +71,21 @@ func _ready() -> void:
 	_rig = OperatorCatalog.instantiate_operator_rig(team, skin_id)
 	add_child(_rig["root"])
 	_anim_player = _rig.get("anim_player", null)
+	_rh_attach = _rig.get("right_hand_attach", null)
 
-	# Mount weapon directly inside animated RightHand bone (or fallback chest mount)
+	# Mount weapon in character aim space (barrel -Z ALWAYS aims horizontally forward toward enemy,
+	# tracking RightHand bone position dynamically without inheriting twisted wrist pitch!)
 	_weapon_mount = Node3D.new()
-	var rh: BoneAttachment3D = _rig.get("right_hand_attach", null)
-	if rh != null:
-		rh.add_child(_weapon_mount)
-		_weapon_mount.position = Vector3(0.0, 0.04, 0.02)
-		_weapon_mount.rotation_degrees = Vector3(-90.0, 180.0, 0.0)
-	else:
-		add_child(_weapon_mount)
-		_weapon_mount.position = Vector3(0.18, 1.24, -0.32)
+	_weapon_mount.name = "WeaponAimMount"
+	add_child(_weapon_mount)
+	_weapon_mount.position = Vector3(0.16, 1.28, -0.26)
+	_weapon_mount.rotation = Vector3.ZERO
 
 	var wep_model := WeaponCatalog.instantiate_weapon_model(active_weapon)
 	var prof := WeaponCatalog.get_render_profile(active_weapon)
 	var tp: Dictionary = prof.get("tp", {})
-	wep_model.scale = Vector3.ONE * float(tp.get("scale", 0.96))
+	wep_model.scale = Vector3.ONE * float(tp.get("scale", 0.92))
+	_set_weapon_layer_recursive(wep_model, OperatorCatalog.OPERATOR_VISUAL_LAYER)
 	_weapon_mount.add_child(wep_model)
 
 	# Terrorist C4 backpack mounted on Spine2 bone
@@ -93,6 +93,7 @@ func _ready() -> void:
 	_c4_pack = WeaponCatalog.instantiate_weapon_model("c4")
 	_c4_pack.scale = Vector3.ONE * 0.95
 	_c4_pack.visible = has_c4
+	_set_weapon_layer_recursive(_c4_pack, OperatorCatalog.OPERATOR_VISUAL_LAYER)
 	if back_att != null:
 		back_att.add_child(_c4_pack)
 		_c4_pack.position = Vector3(0.0, 0.06, -0.18)
@@ -100,7 +101,17 @@ func _ready() -> void:
 		add_child(_c4_pack)
 		_c4_pack.position = Vector3(0.0, 1.22, 0.18)
 
-	_play_anim("aim_crouch_idle")
+	_play_anim("tactical_idle")
+
+
+func _set_weapon_layer_recursive(node: Node, mask: int) -> void:
+	if node is VisualInstance3D:
+		var vi := node as VisualInstance3D
+		vi.layers = mask
+		if GameConfig.is_mobile and vi is GeometryInstance3D:
+			(vi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch in node.get_children():
+		_set_weapon_layer_recursive(ch, mask)
 
 
 func spawn_at(pos: Vector3, yaw_rad: float, target_site: String = "A") -> void:
@@ -112,6 +123,7 @@ func spawn_at(pos: Vector3, yaw_rad: float, target_site: String = "A") -> void:
 	alive = true
 	hp = 100
 	armor = 50
+	is_crouching = false
 	visible = true
 	attack_target_site = target_site
 	_seen_timer = 0.0
@@ -119,7 +131,10 @@ func spawn_at(pos: Vector3, yaw_rad: float, target_site: String = "A") -> void:
 	_repath_timer = 0.2
 	if _col_shape: _col_shape.disabled = false
 	if _c4_pack: _c4_pack.visible = has_c4
-	_play_anim("aim_crouch_idle")
+	if _weapon_mount:
+		_weapon_mount.position = Vector3(0.16, 1.28, -0.26)
+		_weapon_mount.rotation = Vector3.ZERO
+	_play_anim("tactical_idle")
 	reset_physics_interpolation()
 
 
@@ -130,6 +145,9 @@ func take_damage(amount: float, armor_dmg: int, attacker_name: String) -> bool:
 	if hp <= 0:
 		alive = false
 		if _col_shape: _col_shape.disabled = true
+		if _weapon_mount:
+			_weapon_mount.position = Vector3(0.28, 0.08, -0.25)
+			_weapon_mount.rotation_degrees = Vector3(0.0, 35.0, 90.0)
 		_play_anim("death")
 		bot_killed.emit(self, attacker_name)
 		return true
@@ -141,16 +159,41 @@ func _play_anim(anim_name: String) -> void:
 		return
 	var pick := anim_name
 	if not _anim_player.has_animation(pick):
-		if pick == "aim_crouch_idle" and _anim_player.has_animation("ready_crouch_idle"): pick = "ready_crouch_idle"
-		elif pick == "aim_crouch_walk" and _anim_player.has_animation("ready_crouch_walk"): pick = "ready_crouch_walk"
+		if pick == "tactical_idle" and _anim_player.has_animation("aim_idle"): pick = "aim_idle"
+		elif pick == "tactical_walk" and _anim_player.has_animation("aim_walk"): pick = "aim_walk"
+		elif pick == "tactical_run" and _anim_player.has_animation("aim_run"): pick = "aim_run"
 		elif pick == "aim_run" and _anim_player.has_animation("ready_run"): pick = "ready_run"
 		elif not _anim_player.has_animation(pick): return
 	_current_anim = anim_name
 	_anim_player.play(pick, 0.16)
 
 
+func _update_weapon_aim_pose(target_node: Node3D) -> void:
+	if _weapon_mount == null or not alive:
+		return
+	var base_y: float = 0.94 if is_crouching else 1.28
+	var target_local := Vector3(0.16, base_y, -0.26)
+	if _rh_attach != null and _rh_attach.is_inside_tree():
+		var rh_local := to_local(_rh_attach.global_position)
+		if rh_local.is_finite():
+			target_local = Vector3(
+				clampf(rh_local.x + 0.03, 0.06, 0.28),
+				clampf(rh_local.y + 0.04, 0.78 if is_crouching else 1.12, 1.46),
+				clampf(rh_local.z - 0.08, -0.44, -0.14)
+			)
+	_weapon_mount.position = _weapon_mount.position.lerp(target_local, 0.45)
+
+	var aim_pitch: float = 0.0
+	if target_node != null and is_instance_valid(target_node):
+		var delta_v := (target_node.global_position + Vector3(0.0, 1.32, 0.0)) - _weapon_mount.global_position
+		var horiz := maxf(0.5, Vector2(delta_v.x, delta_v.z).length())
+		aim_pitch = clampf(atan2(delta_v.y, horiz), -0.42, 0.42)
+	_weapon_mount.rotation = Vector3(aim_pitch, 0.0, 0.0)
+
+
 func _physics_process(delta: float) -> void:
 	if not alive or round_frozen:
+		_update_weapon_aim_pose(null)
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -160,8 +203,8 @@ func _physics_process(delta: float) -> void:
 	var target_node: Node3D = _find_visible_enemy()
 
 	if target_node != null:
-		# Tactical engagement: semi-crouch aim stance + smooth turn + combat strafe
-		is_crouching = true
+		# Dynamic upright Counter-Strike tactical strafe (matching web Photo 3 — NEVER kneeling on one knee!)
+		is_crouching = false
 		_seen_timer += delta
 		var to_enemy := target_node.global_position - global_position
 		var flat := Vector3(to_enemy.x, 0.0, to_enemy.z)
@@ -173,7 +216,7 @@ func _physics_process(delta: float) -> void:
 			if _strafe_timer <= 0.0:
 				_strafe_timer = randf_range(0.55, 1.35)
 				_strafe_dir = -1.0 if randf() < 0.5 else 1.0
-			var sv: Vector3 = transform.basis.x * _strafe_dir * 2.2
+			var sv: Vector3 = transform.basis.x * _strafe_dir * 2.5
 			velocity.x = lerpf(velocity.x, sv.x, minf(1.0, delta * 7.0))
 			velocity.z = lerpf(velocity.z, sv.z, minf(1.0, delta * 7.0))
 		else:
@@ -202,28 +245,26 @@ func _physics_process(delta: float) -> void:
 			else:
 				var dir := flat_wp.normalized()
 				rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 6.5))
-				# Sprinting upright along Dust 2 corridors (exact speed matching web bots!)
 				is_crouching = false
 				velocity.x = lerpf(velocity.x, dir.x * 5.05, minf(1.0, delta * 6.5))
 				velocity.z = lerpf(velocity.z, dir.z * 5.05, minf(1.0, delta * 6.5))
 
 	move_and_slide()
 
-	# Drive authentic Mixamo locomotion posture:
-	# - Idle -> tactical semi-crouch (aim_crouch_idle)
-	# - Slow walk / combat -> semi-crouch walk (aim_crouch_walk)
-	# - Running (>3.3 m/s) -> upright standing run (aim_run / aim_sprint)
+	# Authentic Counter-Strike upright combat locomotion (matching web Photo 3!):
 	var hspd := Vector2(velocity.x, velocity.z).length()
 	if not is_on_floor():
 		_play_anim("jump_loop")
 	elif is_crouching:
 		_play_anim("aim_crouch_walk" if hspd > 0.35 else "aim_crouch_idle")
 	elif hspd < 0.30:
-		_play_anim("aim_crouch_idle")
+		_play_anim("tactical_idle")
 	elif hspd < 3.35:
-		_play_anim("aim_crouch_walk")
+		_play_anim("tactical_walk")
 	else:
-		_play_anim("aim_run")
+		_play_anim("tactical_run")
+
+	_update_weapon_aim_pose(target_node)
 
 	if is_on_floor() and hspd > 3.2 and not is_crouching:
 		_step_accum += hspd * delta

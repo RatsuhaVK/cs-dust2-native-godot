@@ -74,6 +74,7 @@ func setup(p_axis: String, p_span_u: float, p_span_v: float, p_max_hp: float, sh
 	_mesh_inst.mesh = quad
 	_mesh_inst.material_override = shared_base_mat
 	_mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mesh_inst.layers = 1 << 2 # Layer 3: visible to main camera, skipped by planar reflections!
 	add_child(_mesh_inst)
 
 	_col_shape = CollisionShape3D.new()

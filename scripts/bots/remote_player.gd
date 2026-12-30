@@ -96,9 +96,9 @@ func set_weapon(weapon_id: String) -> void:
 	var tp: Dictionary = prof.get("tp", {})
 	var sc: float = float(tp.get("scale", 0.88))
 	_weapon_mesh.scale = Vector3.ONE * sc
-	_weapon_mesh.position = Vector3(0.0, 0.04, 0.08)
-	_weapon_mesh.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
-	_weapon_socket.add_child(_weapon_mesh)
+	_weapon_mesh.position = Vector3(0.16, 1.28, -0.26)
+	_weapon_mesh.rotation = Vector3.ZERO
+	add_child(_weapon_mesh)
 
 
 func apply_network_state(st: Dictionary) -> void:
@@ -162,15 +162,31 @@ func _physics_process(delta: float) -> void:
 	global_position = global_position.lerp(target_pos, minf(1.0, delta * 16.0))
 	rotation.y = lerp_angle(rotation.y, target_yaw + PI, minf(1.0, delta * 16.0))
 
+	if _weapon_mesh and is_instance_valid(_weapon_mesh):
+		if alive and _weapon_socket != null and _weapon_socket.is_inside_tree():
+			var rh_local := to_local(_weapon_socket.global_position)
+			if rh_local.is_finite():
+				_weapon_mesh.position = _weapon_mesh.position.lerp(Vector3(
+					clampf(rh_local.x + 0.03, 0.06, 0.28),
+					clampf(rh_local.y + 0.04, 0.78 if is_crouching else 1.12, 1.46),
+					clampf(rh_local.z - 0.08, -0.44, -0.14)
+				), 0.45)
+				_weapon_mesh.rotation = Vector3.ZERO
+		elif not alive:
+			_weapon_mesh.position = Vector3(0.28, 0.08, -0.25)
+			_weapon_mesh.rotation_degrees = Vector3(0.0, 35.0, 90.0)
+
 	if not alive:
 		_play_anim("death", 0.12)
 		return
 	var hspd: float = Vector2(target_vel.x, target_vel.z).length()
 	if not on_ground:
 		_play_anim("jump_loop", 0.1)
-	elif hspd > 3.6 and not is_crouching:
-		_play_anim("aim_run", 0.14)
+	elif is_crouching:
+		_play_anim("aim_crouch_walk" if hspd > 0.35 else "aim_crouch_idle", 0.14)
+	elif hspd > 3.5:
+		_play_anim("tactical_run", 0.14)
 	elif hspd > 0.35:
-		_play_anim("aim_crouch_walk", 0.14)
+		_play_anim("tactical_walk", 0.14)
 	else:
-		_play_anim("aim_crouch_idle", 0.18)
+		_play_anim("tactical_idle", 0.18)

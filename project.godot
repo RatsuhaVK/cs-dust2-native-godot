@@ -7,7 +7,7 @@ config_version=5
 
 config/name="CS Dust 2 Native"
 config/description="Native cross-platform 3D tactical shooter on de_dust2 (Vulkan Forward+ / Mobile, 120Hz physics interpolation, OTA .pck updates)."
-config/version="1.6.0"
+config/version="1.7.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
@@ -143,5 +143,5 @@ textures/vram_compression/import_s3tc_bptc=true
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/screen_space_aa=1
 lights_and_shadows/directional_shadow/size=2048
-lights_and_shadows/directional_shadow/size.mobile=2048
-environment/defaults/default_clear_color=Color(0.49, 0.57, 0.65, 1)
+lights_and_shadows/directional_shadow/size.mobile=1024
+environment/defaults/default_clear_color=Color(0.18, 0.24, 0.31, 1)

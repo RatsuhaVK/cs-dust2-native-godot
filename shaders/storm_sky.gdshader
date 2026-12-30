@@ -1,7 +1,7 @@
 shader_type sky;
-// Direct 1:1 port of web map-fx.js createStormSkyAndClouds overcast rainy storm sky shader.
-// Mobile Vulkan Fix (v1.6.0): Returns a static, artifact-free overcast hemisphere gradient during
-// AT_CUBEMAP_PASS so Godot never bakes drifting clouds into realtime IBL ("moving water" wall shimmer!).
+// Direct 1:1 Linear-Calibrated Port of Web Overcast Rainy Storm Sky (matching Photo 3!):
+// True physical linear-space slate colors (fixes 3x sRGB-as-Linear overexposure on sky, walls & puddles!)
+// Returns static moody overcast hemisphere during AT_CUBEMAP_PASS (zero realtime IBL shimmer!).
 
 uniform float lightning_flash : hint_range(0.0, 1.5) = 0.0;
 uniform vec3 lightning_dir = vec3(0.4, 0.5, -0.75);
@@ -37,22 +37,21 @@ void sky() {
 	vec3 dir = normalize(EYEDIR);
 	float elev = clamp(dir.y, 0.0, 1.0);
 
-	// Linear-space overcast rainy daylight gradient (misty horizon -> brooding slate zenith)
-	vec3 horizon_col = vec3(0.32, 0.38, 0.46);
-	vec3 mid_sky_col = vec3(0.20, 0.26, 0.34);
-	vec3 zenith_col  = vec3(0.11, 0.15, 0.22);
-	vec3 sky = mix(horizon_col, mid_sky_col, smoothstep(0.0, 0.26, elev));
-	sky = mix(sky, zenith_col, smoothstep(0.22, 0.82, elev));
+	// True LINEAR-space moody rainy overcast sky (matches web sRGB #526476 -> #243043!)
+	vec3 horizon_col = vec3(0.088, 0.128, 0.178);
+	vec3 mid_sky_col = vec3(0.042, 0.068, 0.105);
+	vec3 zenith_col  = vec3(0.018, 0.030, 0.052);
+	vec3 sky = mix(horizon_col, mid_sky_col, smoothstep(0.0, 0.28, elev));
+	sky = mix(sky, zenith_col, smoothstep(0.24, 0.84, elev));
 
-	// Subtle warm diffused daylight break behind the cloud deck
+	// Subtle warm diffused daylight break behind the storm clouds
 	vec3 sun_dir = normalize(vec3(0.42, 0.58, 0.34));
 	float sun_glow = pow(max(dot(dir, sun_dir), 0.0), 5.0);
-	sky += vec3(0.14, 0.13, 0.10) * sun_glow * smoothstep(0.02, 0.35, elev);
+	sky += vec3(0.055, 0.048, 0.036) * sun_glow * smoothstep(0.02, 0.35, elev);
 
-	// During IBL radiance cubemap bake, return clean static overcast sky with zero moving cloud noise!
 	if (AT_CUBEMAP_PASS) {
-		vec3 ground_bounce = vec3(0.14, 0.17, 0.22);
-		COLOR = dir.y < 0.0 ? mix(horizon_col * 0.75, ground_bounce, clamp(-dir.y * 2.2, 0.0, 1.0)) : sky;
+		vec3 ground_bounce = vec3(0.035, 0.048, 0.068);
+		COLOR = dir.y < 0.0 ? mix(horizon_col * 0.65, ground_bounce, clamp(-dir.y * 2.2, 0.0, 1.0)) : sky;
 	} else {
 		if (dir.y > 0.005) {
 			vec2 cloud_uv = dir.xz / (dir.y + 0.30);
@@ -64,22 +63,22 @@ void sky() {
 			float cloud_val = c_base * 0.66 + c_detail * 0.40;
 			float cloud_density = smoothstep(0.34, 0.74, cloud_val);
 
-			vec3 cloud_bright = vec3(0.46, 0.51, 0.58);
-			vec3 cloud_belly  = vec3(0.065, 0.088, 0.128);
+			vec3 cloud_bright = vec3(0.155, 0.192, 0.238);
+			vec3 cloud_belly  = vec3(0.014, 0.022, 0.036);
 			float belly_shade = smoothstep(0.36, 0.78, c_base * 0.8 + c_detail * 0.25);
 			vec3 cloud_col = mix(cloud_bright, cloud_belly, belly_shade * 0.90);
 
-			cloud_col += vec3(0.11, 0.10, 0.08) * sun_glow * (1.0 - belly_shade * 0.7);
+			cloud_col += vec3(0.045, 0.040, 0.030) * sun_glow * (1.0 - belly_shade * 0.7);
 
 			float bolt_align = pow(max(dot(dir, normalize(lightning_dir)), 0.0), 5.0);
-			float cloud_scatter = lightning_flash * (0.14 + 0.58 * bolt_align) * (0.45 + 0.55 * cloud_density);
-			cloud_col += vec3(0.30, 0.42, 0.68) * cloud_scatter;
+			float cloud_scatter = lightning_flash * (0.12 + 0.48 * bolt_align) * (0.45 + 0.55 * cloud_density);
+			cloud_col += vec3(0.22, 0.34, 0.58) * cloud_scatter;
 
 			float horizon_fade = smoothstep(0.005, 0.10, elev);
-			sky = mix(sky, cloud_col, cloud_density * 0.94 * horizon_fade);
+			sky = mix(sky, cloud_col, cloud_density * 0.92 * horizon_fade);
 		}
 
-		sky += vec3(0.10, 0.14, 0.22) * lightning_flash * (0.35 + 0.65 * elev);
-		COLOR = min(sky, vec3(0.92, 0.95, 0.99));
+		sky += vec3(0.07, 0.10, 0.18) * lightning_flash * (0.35 + 0.65 * elev);
+		COLOR = min(sky, vec3(0.65, 0.74, 0.86));
 	}
 }

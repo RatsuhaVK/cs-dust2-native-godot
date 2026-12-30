@@ -2,18 +2,22 @@ extends Node
 ## Loads all 7 rigged Meshy PBR operators (4 CT + 3 T) and performs mathematically exact
 ## World-Space Bind-Delta Retargeting from Mixamo t_soldier_anim.glb (cm, Z-up) onto each
 ## Meshy operator Skeleton3D (meters, Y-up, arbitrary bone roll axes).
-## Also enforces Godot 4 Mobile-safe custom_aabb, cull_mode, depth_draw, layers & Transform3D validation.
+## Synthesizes authentic upright Counter-Strike tactical stances (tactical_idle, tactical_walk, tactical_run)
+## matching the web version (upright torso & level head + athletic knees, NEVER deep kneeling by default!).
+
+const OPERATOR_VISUAL_LAYER := 1 << 1 # Layer 2 (main camera sees all; Mobile planar reflector skips heavy 30k-tri bots for 60 FPS!)
 
 var operators: Dictionary = {}
 var team_operators: Dictionary = {"CT": [], "T": []}
 var _scene_cache: Dictionary = {}
-var _source_anims: Dictionary = {}      # anim_name -> Animation (from t_soldier_anim.glb)
-var _src_bone_world_q: Dictionary = {}  # norm_key -> Quaternion (world rest orientation of bone)
-var _src_parent_world_q: Dictionary = {} # norm_key -> Quaternion (world rest orientation of parent)
+var _source_anims: Dictionary = {}       # anim_name -> Animation (from t_soldier_anim.glb)
+var _src_bone_world_q: Dictionary = {}   # norm_key -> Quaternion
+var _src_parent_world_q: Dictionary = {} # norm_key -> Quaternion
 var _src_hips_parent_xf := Transform3D.IDENTITY
 var _src_hips_bind_world := Vector3(0.0, 0.96, 0.0)
 var _src_leg_len: float = 0.96
 var _anims_loaded: bool = false
+var _contact_shadow_mat: StandardMaterial3D = null
 
 
 func _ready() -> void:
@@ -143,8 +147,29 @@ func get_operator(skin_id: String) -> Dictionary:
 	return operators.get(skin_id, {})
 
 
+func _get_contact_shadow_mat() -> StandardMaterial3D:
+	if _contact_shadow_mat != null:
+		return _contact_shadow_mat
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var dx: float = (float(x) + 0.5) / 16.0 - 1.0
+			var dy: float = (float(y) + 0.5) / 16.0 - 1.0
+			var r: float = sqrt(dx * dx + dy * dy)
+			var a: float = clampf((1.0 - r) * (1.0 - r) * 0.58, 0.0, 0.58)
+			img.set_pixel(x, y, Color(0.02, 0.04, 0.07, a))
+	var tex := ImageTexture.create_from_image(img)
+	_contact_shadow_mat = StandardMaterial3D.new()
+	_contact_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_contact_shadow_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_contact_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_contact_shadow_mat.albedo_texture = tex
+	return _contact_shadow_mat
+
+
 ## Instantiates an operator .glb with bind-delta retargeted Mixamo AnimationPlayer,
-## RightHand & Spine2 BoneAttachment3Ds, and Mobile Vulkan safe AABB/Material/Layer settings!
+## upright Counter-Strike tactical stances (tactical_idle / tactical_walk / tactical_run),
+## RightHand & Spine2 BoneAttachment3Ds, and Mobile 60 FPS mesh hardening!
 func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 	_ensure_source_anims()
 	var resolved := resolve_operator_id(team, skin_id)
@@ -183,7 +208,18 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 	model_3d.rotation = Vector3(0.0, PI, 0.0) # Orient Mixamo +Z character to Godot -Z forward
 	root.add_child(model_3d)
 
-	# Enforce Mobile-safe visibility, AABB, layers, and opaque PBR materials on all meshes!
+	# Lightweight grounded contact shadow disc (especially valuable on Mobile where 30k-tri shadow casting is off for 60 FPS!)
+	var blob := MeshInstance3D.new()
+	var bq := QuadMesh.new()
+	bq.size = Vector2(1.05, 1.05)
+	blob.mesh = bq
+	blob.material_override = _get_contact_shadow_mat()
+	blob.rotation.x = -PI * 0.5
+	blob.position = Vector3(0.0, 0.028, 0.0)
+	blob.layers = OPERATOR_VISUAL_LAYER
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(blob)
+
 	_harden_operator_meshes(model_3d)
 
 	var skel := _find_skeleton(model_3d)
@@ -193,11 +229,9 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 	skel.visible = true
 	skel.motion_scale = 1.0
 
-	# Compute destination world rest transforms BEFORE applying root yaw=PI (local to model_3d)
 	var dst_rests := _compute_skeleton_world_rests(model_3d, skel)
 	var dst_by_key: Dictionary = dst_rests["by_key"]
 
-	# Attach weapon socket to RightHand bone & C4 socket to Spine2 bone!
 	if dst_by_key.has("righthand"):
 		var rh := BoneAttachment3D.new()
 		rh.name = "RightHandSocket"
@@ -211,7 +245,6 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 		skel.add_child(sp)
 		info["back_attach"] = sp
 
-	# Precompute closed-form per-bone world bind-delta conjugation quaternions (L_B, R_B) & hip height scaling!
 	var bone_maps: Dictionary = {}
 	for key in dst_by_key.keys():
 		if not _src_bone_world_q.has(key) or not _src_parent_world_q.has(key):
@@ -241,7 +274,6 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 			var dst_leg_len: float = maxf(0.25, dst_hips_bind_world.y - df_y)
 			hip_scale = clampf(dst_leg_len / maxf(0.25, _src_leg_len), 0.5, 1.8)
 
-	# Retarget core tactical Mixamo clips onto this operator's Skeleton3D!
 	if not _source_anims.is_empty():
 		var ap := AnimationPlayer.new()
 		ap.name = "OperatorAnimPlayer"
@@ -250,11 +282,12 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 		var lib := AnimationLibrary.new()
 
 		var wanted := [
-			"aim_crouch_idle", "aim_crouch_walk", "aim_idle", "aim_walk",
-			"aim_run", "aim_sprint", "crouch_idle", "crouch_walk",
-			"ready_crouch_idle", "ready_crouch_walk", "ready_idle", "ready_run",
-			"jump_loop", "jump_land", "death", "hit"
+			"aim_idle", "aim_walk", "aim_run", "aim_sprint",
+			"ready_idle", "ready_walk", "ready_run",
+			"aim_crouch_idle", "aim_crouch_walk",
+			"jump", "jump_land", "death", "hit"
 		]
+		var retargeted_map: Dictionary = {}
 		for clip_name in wanted:
 			if not _source_anims.has(clip_name):
 				continue
@@ -266,10 +299,35 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 				dst_hips_bind_world,
 				dst_hips_parent_inv,
 				hip_scale,
-				clip_name != "death" and clip_name != "hit"
+				clip_name != "death" and clip_name != "hit" and clip_name != "jump_land",
+				clip_name != "death"
 			)
 			if retargeted != null:
+				retargeted_map[clip_name] = retargeted
 				lib.add_animation(clip_name, retargeted)
+
+		# Map jump_loop alias cleanly to jump
+		if retargeted_map.has("jump"):
+			lib.add_animation("jump_loop", retargeted_map["jump"])
+
+		# Synthesize natural Counter-Strike upright tactical stances (matching web Photo 3!):
+		# - tactical_idle: upright torso/head/aim (aim_idle) + slightly athletic stance (NOT kneeling!)
+		# - tactical_walk: upright combat walk (aim_walk)
+		# - tactical_run: upright athletic run (aim_run / ready_run)
+		if retargeted_map.has("aim_idle"):
+			lib.add_animation("tactical_idle", retargeted_map["aim_idle"])
+		elif retargeted_map.has("ready_idle"):
+			lib.add_animation("tactical_idle", retargeted_map["ready_idle"])
+
+		if retargeted_map.has("aim_walk"):
+			lib.add_animation("tactical_walk", retargeted_map["aim_walk"])
+		elif retargeted_map.has("ready_walk"):
+			lib.add_animation("tactical_walk", retargeted_map["ready_walk"])
+
+		if retargeted_map.has("aim_run"):
+			lib.add_animation("tactical_run", retargeted_map["aim_run"])
+		elif retargeted_map.has("ready_run"):
+			lib.add_animation("tactical_run", retargeted_map["ready_run"])
 
 		ap.add_animation_library("", lib)
 		info["anim_player"] = ap
@@ -277,17 +335,18 @@ func instantiate_operator_rig(team: String, skin_id: String) -> Dictionary:
 	return info
 
 
-## Guarantees every character MeshInstance3D is visible on Godot 4 Mobile Vulkan:
-## - Generous custom_aabb + extra_cull_margin prevents skinned-mesh frustum culling
-## - Explicit layer 1 matches Camera3D.cull_mask (and appears in wet road reflections!)
-## - Explicit opaque StandardMaterial3D (cull_back, depth_draw_opaque, blend_mix) avoids Mobile alpha bugs
+## Guarantees every character MeshInstance3D is visible AND fast (60 FPS) on Godot 4 Mobile Vulkan:
+## - Layer 2 (main camera sees all; Mobile planar reflector skips heavy 30k-tri bots!)
+## - Mobile disables real-time shadow casting on 30k-tri bot meshes (uses 2-tri contact shadow instead!)
+## - Generous custom_aabb + extra_cull_margin prevents skinned frustum culling
+## - Explicit opaque StandardMaterial3D prevents Mobile alpha/backface bugs
 func _harden_operator_meshes(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		mi.visible = true
 		mi.top_level = false
-		mi.layers = 1
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.layers = OPERATOR_VISUAL_LAYER
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if GameConfig.is_mobile else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		mi.custom_aabb = AABB(Vector3(-1.25, -0.25, -1.25), Vector3(2.50, 2.40, 2.50))
 		mi.extra_cull_margin = 1.5
 		if mi.mesh != null:
@@ -313,7 +372,8 @@ func _retarget_animation(
 	dst_hips_bind_world: Vector3,
 	dst_hips_parent_inv: Transform3D,
 	hip_scale: float,
-	should_loop: bool
+	should_loop: bool,
+	keep_upright_min: bool = true
 ) -> Animation:
 	var out := Animation.new()
 	out.length = src.length
@@ -321,7 +381,6 @@ func _retarget_animation(
 
 	for t in src.get_track_count():
 		var ttype := src.track_get_type(t)
-		# Copy bind-delta bone rotations + properly converted meter-space Hips vertical height; skip raw scales!
 		if ttype != Animation.TYPE_ROTATION_3D and ttype != Animation.TYPE_POSITION_3D:
 			continue
 		var raw_path: String = str(src.track_get_path(t))
@@ -351,14 +410,13 @@ func _retarget_animation(
 				if q_dst.is_finite():
 					out.rotation_track_insert_key(new_t, kt, q_dst)
 		elif ttype == Animation.TYPE_POSITION_3D:
+			var min_hip_y: float = 0.52 if keep_upright_min else 0.14
 			for k in src.track_get_key_count(t):
 				var kt := src.track_get_key_time(t, k)
 				var p_src: Vector3 = src.track_get_key_value(t, k)
-				# Transform source cm/Z-up Hips position into true world meters via _src_hips_parent_xf!
 				var src_world: Vector3 = _src_hips_parent_xf * p_src
 				var dy_world: float = clampf((src_world.y - _src_hips_bind_world.y) * hip_scale, -0.82, 0.35)
-				# Keep horizontal X/Z anchored to rest origin (zero root-motion drift!) while preserving crouch/death height
-				var dst_world := Vector3(dst_hips_bind_world.x, maxf(0.14, dst_hips_bind_world.y + dy_world), dst_hips_bind_world.z)
+				var dst_world := Vector3(dst_hips_bind_world.x, maxf(min_hip_y, dst_hips_bind_world.y + dy_world), dst_hips_bind_world.z)
 				var dst_local: Vector3 = dst_hips_parent_inv * dst_world
 				if not dst_local.is_finite():
 					dst_local = dst_hips_rest

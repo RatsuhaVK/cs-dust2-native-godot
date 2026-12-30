@@ -199,37 +199,37 @@ func _setup_environment_and_sky() -> void:
 	sky.sky_material = _sky_mat
 	env.sky = sky
 
-	# Exact web overcast daylight ACES Filmic tonemapping, Cinema 3D LUT Split-Toning & Soft Multi-Level Bloom
+	# Moody overcast rainy daylight ACES Filmic tonemapping, Cinema 3D LUT & crisp controlled Bloom (matching web Photo 3!)
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.04
+	env.tonemap_exposure = 1.00
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.24
+	env.ambient_light_energy = 0.80
 
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.49, 0.57, 0.65)
-	env.fog_depth_begin = 62.0
-	env.fog_depth_end = 232.0
+	env.fog_light_color = Color(0.18, 0.24, 0.31)
+	env.fog_depth_begin = 60.0
+	env.fog_depth_end = 225.0
 	env.fog_depth_curve = 1.0
 
 	env.volumetric_fog_enabled = not GameConfig.is_mobile
-	env.volumetric_fog_density = 0.009
-	env.volumetric_fog_albedo = Color(0.60, 0.69, 0.80)
+	env.volumetric_fog_density = 0.007
+	env.volumetric_fog_albedo = Color(0.32, 0.42, 0.54)
 
-	# Multi-level soft optical Bloom halo on HDR neon signs, car headlights & streetlamps
+	# Controlled crisp optical Bloom ONLY on HDR neon signs, car headlights & streetlamp bulbs (never washes out walls/cones!)
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	env.glow_bloom = 0.24
-	env.glow_intensity = 0.66
-	env.glow_hdr_threshold = 1.02
-	env.glow_hdr_scale = 1.65
+	env.glow_bloom = 0.12
+	env.glow_intensity = 0.44
+	env.glow_hdr_threshold = 1.22
+	env.glow_hdr_scale = 1.45
 	env.set_glow_level(0, 0.0)
-	env.set_glow_level(1, 0.25)
-	env.set_glow_level(2, 0.85)
-	env.set_glow_level(3, 1.00)
-	env.set_glow_level(4, 0.72)
-	env.set_glow_level(5, 0.42)
-	env.set_glow_level(6, 0.18)
+	env.set_glow_level(1, 0.15)
+	env.set_glow_level(2, 0.72)
+	env.set_glow_level(3, 0.85)
+	env.set_glow_level(4, 0.45)
+	env.set_glow_level(5, 0.18)
+	env.set_glow_level(6, 0.0)
 
 	env.ssr_enabled = not GameConfig.is_mobile
 	env.ssr_max_steps = 40
@@ -239,8 +239,8 @@ func _setup_environment_and_sky() -> void:
 	# Cinema Color Grading: dark cold slate shadows + warm golden highlights + film contrast via 3D LUT!
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.0
-	env.adjustment_contrast = 1.04
-	env.adjustment_saturation = 1.02
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.04
 	color_lut_3d = _create_cinematic_color_lut()
 	env.adjustment_color_correction = color_lut_3d
 
@@ -248,13 +248,13 @@ func _setup_environment_and_sky() -> void:
 	add_child(world_env)
 
 	sun_light = DirectionalLight3D.new()
-	sun_light.light_color = Color(1.0, 0.945, 0.845) # Warm cinema sun-break contrasting cool rain shadows
+	sun_light.light_color = Color(1.0, 0.94, 0.85)
+	_base_sun_energy = 1.05
 	sun_light.light_energy = _base_sun_energy
 	sun_light.shadow_enabled = true
-	# Tuned anti-shimmer DirectionalLight3D shadows (zero texel crawl / water-wave shimmer on Mobile Vulkan!)
 	if GameConfig.is_mobile:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		sun_light.directional_shadow_max_distance = 56.0
+		sun_light.directional_shadow_max_distance = 46.0
 	else:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun_light.directional_shadow_max_distance = 110.0
@@ -262,7 +262,7 @@ func _setup_environment_and_sky() -> void:
 	sun_light.directional_shadow_pancake_size = 22.0
 	sun_light.shadow_bias = 0.06
 	sun_light.shadow_normal_bias = 1.8
-	sun_light.shadow_blur = 1.2
+	sun_light.shadow_blur = 1.0
 	sun_light.rotation_degrees = Vector3(-56.0, 39.0, 0.0)
 	add_child(sun_light)
 
@@ -273,7 +273,7 @@ func _setup_environment_and_sky() -> void:
 	probe.box_projection = false
 	probe.enable_shadows = false
 	probe.blend_distance = 8.0
-	probe.intensity = 0.55
+	probe.intensity = 0.45
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(probe)
 
@@ -291,7 +291,7 @@ func _create_pbr_materials() -> Dictionary:
 	if a_rgh: asphalt.set_shader_parameter("roughness_tex", a_rgh)
 	if a_msk: asphalt.set_shader_parameter("mask_tex", a_msk)
 	asphalt.set_shader_parameter("world_tile_size", 6.0)
-	asphalt.set_shader_parameter("rain_ripple_strength", 0.025 if GameConfig.is_mobile else 0.045)
+	asphalt.set_shader_parameter("rain_ripple_strength", 0.018 if GameConfig.is_mobile else 0.032)
 
 	# 1. Exact 1:1 Web Neo-Brutalist Rain-Dampened Concrete Walls & Decks
 	var wall := _make_pbr("wall_albedo.png", "wall_normal.png", "wall_roughness.png", 0.82, 0.14, 0.85, Vector3(0.25, 0.25, 0.25))
@@ -647,7 +647,7 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 		var beam_mat := ShaderMaterial.new()
 		beam_mat.shader = cone_shader
 		beam_mat.set_shader_parameter("cone_color", Color(1.0, 0.93, 0.80))
-		beam_mat.set_shader_parameter("opacity", 0.20)
+		beam_mat.set_shader_parameter("opacity", 0.11)
 
 		for hx in [min_x + 0.58, max_x - 0.58]:
 			var hl := MeshInstance3D.new()
@@ -657,9 +657,10 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 			hl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(hl)
 
-			# Soft additive optical bloom halo around each cyber-car headlight!
-			var hl_halo := _make_glow_halo(Color(1.0, 0.93, 0.80, 0.56), 1.45, 1.85)
+			# Crisp optical bloom halo around each cyber-car headlight
+			var hl_halo := _make_glow_halo(Color(1.0, 0.93, 0.80, 0.34), 0.85, 1.45)
 			hl_halo.position = Vector3(hx, hl_y, front_z + dir_z * 0.12)
+			hl_halo.layers = 1 << 2
 			holder.add_child(hl_halo)
 
 			var tl := MeshInstance3D.new()
@@ -669,28 +670,31 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 			tl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(tl)
 
-			var tl_halo := _make_glow_halo(Color(1.0, 0.14, 0.24, 0.42), 1.05, 1.6)
+			var tl_halo := _make_glow_halo(Color(1.0, 0.14, 0.24, 0.28), 0.65, 1.35)
 			tl_halo.position = Vector3(hx, hl_y + 0.06, rear_z - dir_z * 0.10)
+			tl_halo.layers = 1 << 2
 			holder.add_child(tl_halo)
 
 			var beam := MeshInstance3D.new()
 			var conem := CylinderMesh.new()
-			conem.top_radius = 0.14; conem.bottom_radius = 1.55; conem.height = 7.4
-			conem.radial_segments = 14; conem.cap_top = false; conem.cap_bottom = false
+			conem.top_radius = 0.14; conem.bottom_radius = 1.35; conem.height = 6.8
+			conem.radial_segments = 12; conem.cap_top = false; conem.cap_bottom = false
 			beam.mesh = conem; beam.material_override = beam_mat
 			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			beam.position = Vector3(hx, hl_y - 0.18, front_z + dir_z * 3.70)
+			beam.layers = 1 << 2
+			beam.position = Vector3(hx, hl_y - 0.18, front_z + dir_z * 3.45)
 			beam.rotation.x = (-PI * 0.52) if dir_z > 0.0 else (PI * 0.52)
 			holder.add_child(beam)
 
-		# Warm headlight pool lighting the wet road puddles directly in front of both cars (PC & Mobile!)
-		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.90, 0.72)
-		light.light_energy = 2.4 if not GameConfig.is_mobile else 1.8
-		light.omni_range = 15.0
-		light.shadow_enabled = false
-		light.position = Vector3(cx, hl_y + 0.2, front_z + dir_z * 2.4)
-		holder.add_child(light)
+		# Warm headlight pool lighting the wet road in front of the car (PC only to protect Mobile 8-light limit!)
+		if not GameConfig.is_mobile:
+			var light := OmniLight3D.new()
+			light.light_color = Color(1.0, 0.90, 0.72)
+			light.light_energy = 1.8
+			light.omni_range = 14.0
+			light.shadow_enabled = false
+			light.position = Vector3(cx, hl_y + 0.2, front_z + dir_z * 2.4)
+			holder.add_child(light)
 
 
 func _build_murals(murals: Array) -> void:
@@ -824,30 +828,32 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 		var bulb := MeshInstance3D.new()
 		var bbm := BoxMesh.new(); bbm.size = Vector3(0.50, 0.08, 0.28)
 		bulb.mesh = bbm
-		bulb.material_override = _make_neon(col, 3.2)
+		bulb.material_override = _make_neon(col, 2.2)
 		bulb.position = Vector3(lx, ly - 0.12, lz)
 		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(bulb)
 
-		# Soft optical bloom halo around every streetlamp bulb visible in the rain
-		var bulb_halo := _make_glow_halo(Color(col.r, col.g, col.b, 0.52), 2.1, 1.75)
-		bulb_halo.position = Vector3(lx, ly - 0.18, lz)
+		# Subtle optical bloom halo strictly around the lamp bulb (never washes out walls!)
+		var bulb_halo := _make_glow_halo(Color(col.r, col.g, col.b, 0.28), 0.85, 1.35)
+		bulb_halo.position = Vector3(lx, ly - 0.16, lz)
+		bulb_halo.layers = 1 << 2
 		holder.add_child(bulb_halo)
 
-		# Volumetric Rain-Lit Light Cone under every streetlamp (vividly illuminates falling rain!)
+		# Delicate atmospheric Volumetric Rain-Lit Light Cone matching web Photo 3!
 		var cone := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = 0.26; cm.bottom_radius = float(l.get("cone_radius", 3.5))
+		cm.top_radius = 0.24; cm.bottom_radius = float(l.get("cone_radius", 3.2))
 		cm.height = maxf(2.6, h - 0.12)
-		cm.radial_segments = 14 if GameConfig.is_mobile else 20
+		cm.radial_segments = 12 if GameConfig.is_mobile else 18
 		cm.cap_top = false; cm.cap_bottom = false
 		cone.mesh = cm
 		var cmat := ShaderMaterial.new()
 		cmat.shader = cone_shader
 		cmat.set_shader_parameter("cone_color", col)
-		cmat.set_shader_parameter("opacity", maxf(0.24, float(l.get("cone_opacity", 0.20)) * 1.35))
+		cmat.set_shader_parameter("opacity", clampf(float(l.get("cone_opacity", 0.14)) * 0.65, 0.09, 0.13))
 		cone.material_override = cmat
 		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cone.layers = 1 << 2 # Layer 3: skipped in planar reflections to avoid overdraw!
 		cone.position = Vector3(lx, fy + cm.height * 0.5, lz)
 		holder.add_child(cone)
 
@@ -858,8 +864,8 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 				mobile_lights_added += 1
 				var light := OmniLight3D.new()
 				light.light_color = col
-				light.light_energy = 2.6 if not GameConfig.is_mobile else 2.0
-				light.omni_range = 24.0 if not GameConfig.is_mobile else 18.0
+				light.light_energy = 1.65 if not GameConfig.is_mobile else 1.25
+				light.omni_range = 20.0 if not GameConfig.is_mobile else 16.0
 				light.shadow_enabled = false
 				light.position = Vector3(lx, ly - 0.45, lz)
 				holder.add_child(light)
@@ -886,7 +892,7 @@ func _build_planar_reflectors() -> void:
 
 	var puddle_mask := _load_tex("asphalt_mask.png")
 	var asphalt_normal := _load_tex("asphalt_normal.png")
-	var res: int = 288 if GameConfig.is_mobile else 448
+	var res: int = 192 if GameConfig.is_mobile else 448
 
 	# Exact 10 web flatRoadRects at y = 0.016 (excludes sunken CT Spawn, Pit & Lower B!)
 	var flat_road_rects := [
@@ -907,36 +913,37 @@ func _build_planar_reflectors() -> void:
 	main_refl.setup(flat_road_rects, 0.016, puddle_mask, asphalt_normal, {
 		"resolution": res,
 		"tile_meters": 6.0,
-		"reflection_boost": 0.86,
-		"ripple_strength": 0.0025,
+		"reflection_boost": 0.62,
+		"ripple_strength": 0.0022,
 		"min_camera_y": -0.35,
-		"frame_skip": 2 if GameConfig.is_mobile else 1,
+		"frame_skip": 3 if GameConfig.is_mobile else 1,
 		"frame_offset": 0,
-		"fog_color": Color(0.49, 0.57, 0.65),
+		"fog_color": Color(0.18, 0.24, 0.31),
 		"fog_near": 56.0,
 		"fog_far": 215.0
 	})
 	holder.add_child(main_refl)
 	reflectors.append(main_refl)
 
-	# Elevated Bombsite A wet deck reflector (staggered frame_offset = 1 so NEVER both on same frame!)
-	var site_a_refl := PlanarReflector.new()
-	site_a_refl.name = "BombsiteAWetDeckReflector"
-	site_a_refl.setup([[15.2, 48.3, -48.3, -27.2]], 2.616, puddle_mask, asphalt_normal, {
-		"resolution": 256 if GameConfig.is_mobile else 384,
-		"tile_meters": 5.0,
-		"reflection_boost": 0.74,
-		"ripple_strength": 0.0025,
-		"min_camera_y": 1.5,
-		"frame_skip": 2 if GameConfig.is_mobile else 1,
-		"frame_offset": 1,
-		"active_bounds": {"min_x": 4.0, "max_x": 52.0, "min_z": -52.0, "max_z": -10.0},
-		"fog_color": Color(0.49, 0.57, 0.65),
-		"fog_near": 50.0,
-		"fog_far": 195.0
-	})
-	holder.add_child(site_a_refl)
-	reflectors.append(site_a_refl)
+	# Elevated Bombsite A wet deck reflector (enabled on PC; skipped on Mobile to save a SubViewport pass for 60 FPS!)
+	if not GameConfig.is_mobile:
+		var site_a_refl := PlanarReflector.new()
+		site_a_refl.name = "BombsiteAWetDeckReflector"
+		site_a_refl.setup([[15.2, 48.3, -48.3, -27.2]], 2.616, puddle_mask, asphalt_normal, {
+			"resolution": 384,
+			"tile_meters": 5.0,
+			"reflection_boost": 0.56,
+			"ripple_strength": 0.0022,
+			"min_camera_y": 1.5,
+			"frame_skip": 1,
+			"frame_offset": 1,
+			"active_bounds": {"min_x": 4.0, "max_x": 52.0, "min_z": -52.0, "max_z": -10.0},
+			"fog_color": Color(0.18, 0.24, 0.31),
+			"fog_near": 50.0,
+			"fog_far": 195.0
+		})
+		holder.add_child(site_a_refl)
+		reflectors.append(site_a_refl)
 
 
 func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) -> void:
@@ -1041,7 +1048,7 @@ func _trigger_lightning_bolt() -> void:
 func _build_rain_system() -> void:
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
-	rain_particles.amount = 420 if GameConfig.is_mobile else 1100
+	rain_particles.amount = 220 if GameConfig.is_mobile else 900
 	rain_particles.lifetime = 1.25
 	rain_particles.visibility_aabb = AABB(Vector3(-30, -20, -30), Vector3(60, 40, 60))
 
