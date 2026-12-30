@@ -1,0 +1,96 @@
+name: Build & Release Native (Windows + Android + OTA)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot ${{ env.GODOT_VERSION }} + Export Templates
+        run: |
+          mkdir -p /tmp/godot "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot/godot.zip
+          unzip -q /tmp/godot/godot.zip -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          echo "/tmp/godot" >> $GITHUB_PATH
+          ln -sf "/tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /tmp/godot/godot
+
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/godot/templates.tpz
+          unzip -q /tmp/godot/templates.tpz -d /tmp/godot/tpl
+          mv /tmp/godot/tpl/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+      - name: Import 37 GLB Assets & Run Headless Verification
+        run: |
+          godot --headless --import --quit
+          godot --headless res://tools/headless_smoke_test.tscn
+
+      - name: Export Windows x64 (.exe + .pck) & OTA Content Pack
+        run: |
+          mkdir -p builds/windows builds/patches builds/release
+          godot --headless --export-release "Windows Desktop" builds/windows/CS_Dust2_Native.exe
+          (cd builds/windows && zip -r ../release/CS_Dust2_Native_Windows_x64.zip .)
+          godot --headless --export-pack "Windows Desktop" builds/patches/content_patch.pck
+          cp builds/patches/content_patch.pck builds/release/content_patch.pck
+
+      - name: Setup Java 17 & Android Debug Keystore + Export Android APK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Export Android APK (arm64-v8a Vulkan Mobile)
+        run: |
+          mkdir -p builds/android "$HOME/.config/godot"
+          keytool -genkeypair -v -keystore /tmp/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/debug_keystore = "/tmp/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          godot --headless --export-debug "Android APK" builds/android/CS_Dust2_Native.apk
+          cp builds/android/CS_Dust2_Native.apk builds/release/CS_Dust2_Native_Android.apk
+
+      - name: Generate SHA-256 OTA manifest.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            VERSION="1.0.0-ci.${GITHUB_RUN_NUMBER}"
+          fi
+          python3 tools/build_patch_manifest.py \
+            --version "${VERSION}" \
+            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download" \
+            --pck builds/release/content_patch.pck \
+            --out builds/release/manifest.json
+
+      - name: Upload Build Artifacts (Windows + Android + OTA)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs-dust2-native-builds
+          path: builds/release/*
+
+      - name: Publish GitHub Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            builds/release/CS_Dust2_Native_Windows_x64.zip
+            builds/release/CS_Dust2_Native_Android.apk
+            builds/release/content_patch.pck
+            builds/release/manifest.json
+          generate_release_notes: true

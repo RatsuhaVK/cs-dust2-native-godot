@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "team_operators": {
+    "CT": [
+      "gign",
+      "sas",
+      "sas2",
+      "707"
+    ],
+    "T": [
+      "carrie",
+      "karachenko",
+      "lincoln"
+    ]
+  },
+  "operators": {
+    "707": {
+      "id": "707",
+      "team": "CT",
+      "name": "707",
+      "role": "Спецотряд 707th SMB",
+      "desc": "Шлем FAST с тактическими очками, тяжёлый жилет с номером 707 на спине.",
+      "portrait": "res://assets/operators/707.jpg",
+      "modelUrl": "/assets/characters/707.glb",
+      "glb": "res://assets/characters/707.glb"
+    },
+    "gign": {
+      "id": "gign",
+      "team": "CT",
+      "name": "GIGN",
+      "role": "Баллистический щиток",
+      "desc": "Тёмно-синяя форма, шлем с жёлтым броневизором, нашивка G.I.G.N.",
+      "portrait": "res://assets/operators/gign.jpg",
+      "modelUrl": "/assets/characters/gign.glb",
+      "glb": "res://assets/characters/gign.glb"
+    },
+    "sas": {
+      "id": "sas",
+      "team": "CT",
+      "name": "SAS",
+      "role": "Противогаз и капюшон",
+      "desc": "Тёмный капюшон, противогаз со шлангом и двойным фильтром на спине.",
+      "portrait": "res://assets/operators/sas.jpg",
+      "modelUrl": "/assets/characters/sas.glb",
+      "glb": "res://assets/characters/sas.glb"
+    },
+    "sas2": {
+      "id": "sas2",
+      "team": "CT",
+      "name": "SAS 2",
+      "role": "Балаклава и капюшон",
+      "desc": "Капюшон, чёрная балаклава с открытыми глазами, лёгкий MOLLE-жилет.",
+      "portrait": "res://assets/operators/sas2.jpg",
+      "modelUrl": "/assets/characters/sas2.glb",
+      "glb": "res://assets/characters/sas2.glb"
+    },
+    "carrie": {
+      "id": "carrie",
+      "team": "T",
+      "name": "Carrie",
+      "role": "Диверсант-разведчик",
+      "desc": "Белый тактический топ, чёрные рукава и брюки, длинные волосы, лаймовые акценты.",
+      "portrait": "res://assets/operators/carrie.jpg",
+      "modelUrl": "/assets/characters/carrie.glb",
+      "glb": "res://assets/characters/carrie.glb"
+    },
+    "karachenko": {
+      "id": "karachenko",
+      "team": "T",
+      "name": "Karachenko",
+      "role": "Наёмник в дублёнке",
+      "desc": "Коричневая дублёнка с меховым воротником, красная жилетка, борода и патронташ.",
+      "portrait": "res://assets/operators/karachenko.jpg",
+      "modelUrl": "/assets/characters/karachenko.glb",
+      "glb": "res://assets/characters/karachenko.glb"
+    },
+    "lincoln": {
+      "id": "lincoln",
+      "team": "T",
+      "name": "Lincoln",
+      "role": "Ветеран-оперативник",
+      "desc": "Светлая рубашка с галстуком, оливковый бронежилет с жетоном, седые волосы.",
+      "portrait": "res://assets/operators/lincoln.jpg",
+      "modelUrl": "/assets/characters/lincoln.glb",
+      "glb": "res://assets/characters/lincoln.glb"
+    }
+  }
+}

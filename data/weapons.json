@@ -1,0 +1,2164 @@
+{
+  "version": "1.0.0",
+  "player_constants": {
+    "RADIUS": 0.42,
+    "STAND_HEIGHT": 1.78,
+    "CROUCH_HEIGHT": 1.24,
+    "STAND_EYE": 1.62,
+    "CROUCH_EYE": 1.08,
+    "STEP_HEIGHT": 0.46,
+    "GRAVITY": 21.5,
+    "JUMP_SPEED": 7.45,
+    "SV_FRICTION": 5.4,
+    "SV_STOPSPEED": 1.9,
+    "SV_ACCELERATE": 5.8,
+    "SV_AIRACCELERATE": 12,
+    "AIR_WISH_CAP": 0.85
+  },
+  "categories": [
+    {
+      "id": "all",
+      "hotkey": "0",
+      "name": "Весь арсенал",
+      "short": "Все"
+    },
+    {
+      "id": "pistols",
+      "hotkey": "1",
+      "name": "Пистолеты",
+      "short": "Пистолеты"
+    },
+    {
+      "id": "shotguns",
+      "hotkey": "2",
+      "name": "Дробовики",
+      "short": "Дробовики"
+    },
+    {
+      "id": "smgs",
+      "hotkey": "3",
+      "name": "Пистолеты-пулемёты (ПП)",
+      "short": "ПП"
+    },
+    {
+      "id": "rifles",
+      "hotkey": "4",
+      "name": "Винтовки и снайперские",
+      "short": "Винтовки"
+    },
+    {
+      "id": "machineguns",
+      "hotkey": "5",
+      "name": "Пулемёты",
+      "short": "Пулемёт"
+    },
+    {
+      "id": "equipment",
+      "hotkey": "6",
+      "name": "Ближний бой и снаряжение",
+      "short": "Снаряжение"
+    }
+  ],
+  "catalog": [
+    {
+      "id": "glock",
+      "officialName": "9x19mm Sidearm",
+      "protoName": "Glock 18",
+      "name": "9x19mm Sidearm (Glock 18)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 400,
+      "team": "ANY",
+      "desc": "Штатный австрийский пистолет Террористов (20 патр. 9×19мм, доступен обеим командам)."
+    },
+    {
+      "id": "usps",
+      "officialName": "K&M .45 Tactical",
+      "protoName": "USP",
+      "name": "K&M .45 Tactical (USP)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 500,
+      "team": "ANY",
+      "desc": "Штатный тактический пистолет Спецназа с глушителем (.45 ACP, доступен обеим командам)."
+    },
+    {
+      "id": "p228",
+      "officialName": "228 Compact",
+      "protoName": "P228",
+      "name": "228 Compact (P228)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 600,
+      "team": "ANY",
+      "desc": "Компактный швейцарский пистолет с повышенной бронебойностью (.357 SIG, 13 патр.)."
+    },
+    {
+      "id": "deagle",
+      "officialName": "Night Hawk .50C",
+      "protoName": "Desert Eagle",
+      "name": "Night Hawk .50C (Desert Eagle)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 650,
+      "team": "ANY",
+      "desc": "Тяжёлый пистолет калибра .50 AE — сокрушительный урон и убийство в шлем с 1 пули."
+    },
+    {
+      "id": "elite",
+      "officialName": ".40 Dual Elites",
+      "protoName": "Dual Berettas",
+      "name": ".40 Dual Elites (Dual Berettas)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 800,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: парные итальянские пистолеты (30 патронов и шквальный темп огня)."
+    },
+    {
+      "id": "fiveseven",
+      "officialName": "ES Five-Seven",
+      "protoName": "Five-SeveN",
+      "name": "ES Five-Seven (Five-SeveN)",
+      "categoryId": "pistols",
+      "category": "Пистолеты",
+      "price": 750,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: бронебойный бельгийский пистолет 5.7×28мм (20 патронов, высокая точность)."
+    },
+    {
+      "id": "m3",
+      "officialName": "Leone 12 Gauge Super",
+      "protoName": "M3",
+      "name": "Leone 12 Gauge Super (M3)",
+      "categoryId": "shotguns",
+      "category": "Дробовики",
+      "price": 1700,
+      "team": "ANY",
+      "desc": "Классическое помповое ружьё 12 калибра (8 картечин за выстрел — смертельно вблизи)."
+    },
+    {
+      "id": "xm1014",
+      "officialName": "Leone YG1265 Auto Shotgun",
+      "protoName": "XM1014",
+      "name": "Leone YG1265 Auto Shotgun (XM1014)",
+      "categoryId": "shotguns",
+      "category": "Дробовики",
+      "price": 3000,
+      "team": "ANY",
+      "desc": "Скорострельный самозарядный тактический дробовик для зачистки узких коридоров и туннелей."
+    },
+    {
+      "id": "mac10",
+      "officialName": "Ingram MAC-10",
+      "protoName": "MAC-10",
+      "name": "Ingram MAC-10 (MAC-10)",
+      "categoryId": "smgs",
+      "category": "Пистолеты-пулемёты",
+      "price": 1400,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: компактный штурмовой ПП с ураганной скорострельностью 857 выстр/мин."
+    },
+    {
+      "id": "tmp",
+      "officialName": "Schmidt Machine Pistol",
+      "protoName": "TMP",
+      "name": "Schmidt Machine Pistol (TMP)",
+      "categoryId": "smgs",
+      "category": "Пистолеты-пулемёты",
+      "price": 1250,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: бесшумный автоматический пистолет-пулемёт с интегрированным глушителем."
+    },
+    {
+      "id": "mp5",
+      "officialName": "K&M Sub-Machine Gun",
+      "protoName": "MP5",
+      "name": "K&M Sub-Machine Gun (MP5)",
+      "categoryId": "smgs",
+      "category": "Пистолеты-пулемёты",
+      "price": 1500,
+      "team": "ANY",
+      "desc": "Легендарный немецкий ПП CS 1.6 — эталонная кучность стрельбы на бегу и мягкая отдача."
+    },
+    {
+      "id": "ump45",
+      "officialName": "K&M UMP45",
+      "protoName": "UMP-45",
+      "name": "K&M UMP45 (UMP-45)",
+      "categoryId": "smgs",
+      "category": "Пистолеты-пулемёты",
+      "price": 1700,
+      "team": "ANY",
+      "desc": "Тяжёлый ПП калибра .45 ACP с высоким останавливающим действием и пробитием брони."
+    },
+    {
+      "id": "p90",
+      "officialName": "ES C90",
+      "protoName": "P90",
+      "name": "ES C90 (P90)",
+      "categoryId": "smgs",
+      "category": "Пистолеты-пулемёты",
+      "price": 2350,
+      "team": "ANY",
+      "desc": "Штурмовой ПП схемы булл-пап с верхним магазином на 50 бронебойных патронов 5.7×28мм."
+    },
+    {
+      "id": "galil",
+      "officialName": "IDF Defender",
+      "protoName": "Galil",
+      "name": "IDF Defender (Galil)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 2000,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: надёжный штурмовой автомат с увеличенным магазином на 35 патронов."
+    },
+    {
+      "id": "famas",
+      "officialName": "Clarion 5.56",
+      "protoName": "FAMAS",
+      "name": "Clarion 5.56 (FAMAS)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 2250,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: французская винтовка булл-пап с высокой точностью и темпом стрельбы."
+    },
+    {
+      "id": "ak47",
+      "officialName": "CV-47",
+      "protoName": "AK-47",
+      "name": "CV-47 (AK-47)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 2500,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: культовый автомат 7.62мм — смертельный ваншот в голову даже через шлем."
+    },
+    {
+      "id": "m4a1s",
+      "officialName": "Maverick M4A1 Carbine",
+      "protoName": "M4A1",
+      "name": "Maverick M4A1 Carbine (M4A1)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 3100,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: карабин M4A1 на 30 патронов с тактическим глушителем и высокой кучностью."
+    },
+    {
+      "id": "ssg08",
+      "officialName": "Schmidt Scout",
+      "protoName": "Scout",
+      "name": "Schmidt Scout (Scout)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 2750,
+      "team": "ANY",
+      "desc": "Лёгкая снайперская винтовка с продольно-скользящим затвором, 2× оптикой и максимальной скоростью бега."
+    },
+    {
+      "id": "sg552",
+      "officialName": "Krieg 552",
+      "protoName": "SG 552",
+      "name": "Krieg 552 (SG 552)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 3500,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: швейцарский штурмовой автомат с оптическим зумом и высоким бронепробитием."
+    },
+    {
+      "id": "aug",
+      "officialName": "Bullpup",
+      "protoName": "AUG",
+      "name": "Bullpup (AUG)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 3500,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: австрийская винтовка булл-пап с интегрированной оптикой 1.5× для дальних дуэлей."
+    },
+    {
+      "id": "sg550",
+      "officialName": "Krieg 550 Commando",
+      "protoName": "SG 550",
+      "name": "Krieg 550 Commando (SG 550)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 4200,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: автоматическая снайперская винтовка (30 патр., стрельба без сброса прицела)."
+    },
+    {
+      "id": "awp",
+      "officialName": "Magnum Sniper Rifle",
+      "protoName": "AWP",
+      "name": "Magnum Sniper Rifle (AWP)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 4750,
+      "team": "ANY",
+      "desc": "Тяжёлая снайперская винтовка .338 Lapua Magnum — мгновенная нейтрализация одним попаданием в корпус."
+    },
+    {
+      "id": "g3sg1",
+      "officialName": "D3/AU-1",
+      "protoName": "G3SG1",
+      "name": "D3/AU-1 (G3SG1)",
+      "categoryId": "rifles",
+      "category": "Винтовки и снайперские",
+      "price": 5000,
+      "team": "T",
+      "desc": "Эксклюзив Террористов: мощная автоматическая снайперская винтовка 7.62×51мм на 20 патронов."
+    },
+    {
+      "id": "m249",
+      "officialName": "M249",
+      "protoName": "M249",
+      "name": "M249 (M249)",
+      "categoryId": "machineguns",
+      "category": "Пулемёты",
+      "price": 5750,
+      "team": "ANY",
+      "desc": "Ручной пулемёт поддержки Para с коробом на 100 патронов 5.56мм для подавления любых проходов."
+    },
+    {
+      "id": "knife",
+      "officialName": "Combat Knife",
+      "protoName": "Нож",
+      "name": "Боевой нож (Knife)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 0,
+      "team": "ANY",
+      "isStandardGear": true,
+      "desc": "Штатный тактический нож обеих команд — максимальная скорость бега и награда $1500 за фраг."
+    },
+    {
+      "id": "kevlar",
+      "officialName": "Kevlar Vest",
+      "protoName": "Бронежилет",
+      "name": "Бронежилет (Kevlar)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 650,
+      "team": "ANY",
+      "desc": "Кевларовый жилет (100 ед.) — защищает грудь и живот от пуль и осколков гранат."
+    },
+    {
+      "id": "kevlar_helmet",
+      "officialName": "Kevlar + Helmet",
+      "protoName": "Броня + Шлем",
+      "name": "Бронежилет и шлем (Kevlar + Helmet)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 1000,
+      "team": "ANY",
+      "desc": "Полный комплект баллистической защиты корпуса и кевларовый шлем от попаданий в голову."
+    },
+    {
+      "id": "flash",
+      "officialName": "Flashbang",
+      "protoName": "Светошумовая",
+      "name": "Светошумовая граната (Flashbang)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 200,
+      "team": "ANY",
+      "desc": "Тактическая светошумовая граната M84 — ослепляет и дезориентирует противников (до 2 шт.)."
+    },
+    {
+      "id": "he",
+      "officialName": "HE Grenade",
+      "protoName": "Осколочная (HE)",
+      "name": "Осколочная граната (HE)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 300,
+      "team": "ANY",
+      "desc": "Осколочно-фугасная граната M67 — наносит мощный взрывной урон по площади за укрытиями."
+    },
+    {
+      "id": "smoke",
+      "officialName": "Smoke Grenade",
+      "protoName": "Дымовая граната",
+      "name": "Дымовая граната (Smoke)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 300,
+      "team": "ANY",
+      "desc": "Тактическая дымовая шашка — создаёт плотную завесу, перекрывающую обзор снайперам и ботам."
+    },
+    {
+      "id": "nvg",
+      "officialName": "Nightvision Goggles",
+      "protoName": "ПНВ (NVG)",
+      "name": "Прибор ночного видения (NVG)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 1250,
+      "team": "ANY",
+      "desc": "Бинокулярный ПНВ (клавиша N или кнопка ПНВ) — усиливает контраст в тёмных туннелях и углах."
+    },
+    {
+      "id": "defuse_kit",
+      "officialName": "Defuse Kit",
+      "protoName": "Набор сапёра",
+      "name": "Набор сапёра (Defuse Kit)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 200,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: электронный дешифратор и кусачки — обезвреживание C4 за 5 сек вместо 10."
+    },
+    {
+      "id": "shield",
+      "officialName": "Tactical Shield",
+      "protoName": "Тактический щит",
+      "name": "Тактический щит (Tactical Shield)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 2200,
+      "team": "CT",
+      "desc": "Эксклюзив Спецназа: полноростовой баллистический щит с бронестеклом (отражает фронтальный огонь!)."
+    },
+    {
+      "id": "c4",
+      "officialName": "C4 Explosive",
+      "protoName": "Бомба C4",
+      "name": "Бомба C4 (C4 Explosive)",
+      "categoryId": "equipment",
+      "category": "Снаряжение",
+      "price": 0,
+      "team": "T",
+      "isStandardGear": true,
+      "desc": "Эксклюзив Террористов: заряд с таймером для подрыва точек А и Б (выдаётся отряду Т на старте раунда)."
+    }
+  ],
+  "weapons": {
+    "knife": {
+      "id": "knife",
+      "name": "Боевой нож (Knife)",
+      "shortName": "Нож",
+      "proto": "Knife",
+      "slot": "melee",
+      "team": "ANY",
+      "price": 0,
+      "killReward": 1500,
+      "damage": 55,
+      "armorPen": 0.85,
+      "rpm": 150,
+      "range": 2.35,
+      "magSize": 0,
+      "reserveAmmo": 0,
+      "reloadTime": 0,
+      "maxSpeed": 6.25,
+      "baseSpread": 0,
+      "moveSpread": 0,
+      "jumpSpread": 0,
+      "recoilPitch": 0.01,
+      "recoilYaw": 0.01,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/knife.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.015,
+          -0.28
+        ],
+        "socket_grip_r": [
+          0,
+          -0.005,
+          -0.045
+        ]
+      }
+    },
+    "shield": {
+      "id": "shield",
+      "name": "Тактический щит (Tactical Shield)",
+      "shortName": "Щит",
+      "proto": "Tactical Shield",
+      "slot": "primary",
+      "team": "CT",
+      "price": 2200,
+      "killReward": 600,
+      "damage": 45,
+      "armorPen": 0.8,
+      "rpm": 110,
+      "range": 2.25,
+      "magSize": 0,
+      "reserveAmmo": 0,
+      "reloadTime": 0,
+      "maxSpeed": 4.95,
+      "baseSpread": 0,
+      "moveSpread": 0,
+      "jumpSpread": 0,
+      "recoilPitch": 0.012,
+      "recoilYaw": 0.008,
+      "automatic": false,
+      "isShield": true,
+      "glb": "res://assets/arsenal/glb/shield.glb",
+      "sockets": {
+        "socket_grip_l": [
+          -0.04,
+          0.02,
+          -0.06
+        ],
+        "socket_grip_r": [
+          0.22,
+          0.02,
+          -0.06
+        ],
+        "slot_underbarrel": [
+          0,
+          0.18,
+          -0.11
+        ]
+      }
+    },
+    "glock": {
+      "id": "glock",
+      "name": "9x19mm Sidearm (Glock 18)",
+      "shortName": "Glock 18",
+      "proto": "Glock 18",
+      "caliber": "9×19mm Parabellum",
+      "slot": "secondary",
+      "team": "ANY",
+      "price": 400,
+      "killReward": 300,
+      "damage": 28,
+      "armorPen": 0.52,
+      "rpm": 400,
+      "range": 85,
+      "magSize": 20,
+      "reserveAmmo": 120,
+      "reloadTime": 2.1,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.007,
+      "moveSpread": 0.022,
+      "jumpSpread": 0.09,
+      "recoilPitch": 0.018,
+      "recoilYaw": 0.009,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/glock.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.019,
+          -0.185
+        ],
+        "socket_eject": [
+          0.018,
+          0.025,
+          -0.075
+        ],
+        "socket_grip_r": [
+          0,
+          -0.048,
+          0.005
+        ],
+        "socket_grip_l": [
+          -0.016,
+          -0.05,
+          -0.01
+        ],
+        "slot_optic": [
+          0,
+          0.036,
+          -0.045
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.019,
+          -0.185
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.01,
+          -0.135
+        ]
+      }
+    },
+    "usps": {
+      "id": "usps",
+      "name": "K&M .45 Tactical (USP)",
+      "shortName": "USP .45",
+      "proto": "USP",
+      "caliber": ".45 ACP",
+      "slot": "secondary",
+      "team": "ANY",
+      "price": 500,
+      "killReward": 300,
+      "damage": 34,
+      "armorPen": 0.51,
+      "rpm": 352,
+      "range": 95,
+      "magSize": 12,
+      "reserveAmmo": 100,
+      "reloadTime": 2.2,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.0045,
+      "moveSpread": 0.024,
+      "jumpSpread": 0.095,
+      "recoilPitch": 0.02,
+      "recoilYaw": 0.008,
+      "automatic": false,
+      "silenced": true,
+      "glb": "res://assets/arsenal/glb/usps.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.019,
+          -0.375
+        ],
+        "socket_eject": [
+          0.018,
+          0.026,
+          -0.078
+        ],
+        "socket_grip_r": [
+          0,
+          -0.048,
+          0.005
+        ],
+        "socket_grip_l": [
+          -0.016,
+          -0.05,
+          -0.01
+        ],
+        "slot_optic": [
+          0,
+          0.037,
+          -0.045
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.019,
+          -0.195
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.01,
+          -0.14
+        ]
+      }
+    },
+    "p228": {
+      "id": "p228",
+      "name": "228 Compact (P228)",
+      "shortName": "P228",
+      "proto": "P228",
+      "caliber": ".357 SIG",
+      "slot": "secondary",
+      "team": "ANY",
+      "price": 600,
+      "killReward": 300,
+      "damage": 33,
+      "armorPen": 0.8,
+      "rpm": 375,
+      "range": 90,
+      "magSize": 13,
+      "reserveAmmo": 52,
+      "reloadTime": 2.3,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.0055,
+      "moveSpread": 0.025,
+      "jumpSpread": 0.095,
+      "recoilPitch": 0.022,
+      "recoilYaw": 0.009,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/p228.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.168
+        ],
+        "socket_eject": [
+          0.018,
+          0.024,
+          -0.068
+        ],
+        "socket_grip_r": [
+          0,
+          -0.046,
+          0.005
+        ],
+        "socket_grip_l": [
+          -0.016,
+          -0.048,
+          -0.01
+        ],
+        "slot_optic": [
+          0,
+          0.035,
+          -0.042
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.168
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.009,
+          -0.12
+        ]
+      }
+    },
+    "deagle": {
+      "id": "deagle",
+      "name": "Night Hawk .50C (Desert Eagle)",
+      "shortName": "Deagle",
+      "proto": "Desert Eagle",
+      "caliber": ".50 Action Express",
+      "slot": "secondary",
+      "team": "ANY",
+      "price": 650,
+      "killReward": 300,
+      "damage": 58,
+      "armorPen": 0.93,
+      "rpm": 267,
+      "range": 112,
+      "magSize": 7,
+      "reserveAmmo": 35,
+      "reloadTime": 2.2,
+      "maxSpeed": 6,
+      "baseSpread": 0.0035,
+      "moveSpread": 0.058,
+      "jumpSpread": 0.18,
+      "recoilPitch": 0.058,
+      "recoilYaw": 0.022,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/deagle.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.023,
+          -0.255
+        ],
+        "socket_eject": [
+          0.021,
+          0.03,
+          -0.095
+        ],
+        "socket_grip_r": [
+          0,
+          -0.052,
+          0.006
+        ],
+        "socket_grip_l": [
+          -0.018,
+          -0.054,
+          -0.012
+        ],
+        "slot_optic": [
+          0,
+          0.043,
+          -0.145
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.023,
+          -0.255
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.012,
+          -0.185
+        ]
+      }
+    },
+    "elite": {
+      "id": "elite",
+      "name": ".40 Dual Elites (Dual Berettas)",
+      "shortName": "Dual Elites",
+      "proto": "Dual Berettas",
+      "caliber": "9×19mm (×2)",
+      "slot": "secondary",
+      "team": "T",
+      "price": 800,
+      "killReward": 300,
+      "damage": 32,
+      "armorPen": 0.56,
+      "rpm": 500,
+      "range": 88,
+      "magSize": 30,
+      "reserveAmmo": 120,
+      "reloadTime": 3.6,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.0075,
+      "moveSpread": 0.026,
+      "jumpSpread": 0.1,
+      "recoilPitch": 0.021,
+      "recoilYaw": 0.013,
+      "automatic": false,
+      "dualWield": true,
+      "glb": "res://assets/arsenal/glb/elite.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.019,
+          -0.21
+        ],
+        "socket_eject": [
+          0.018,
+          0.026,
+          -0.082
+        ],
+        "socket_grip_r": [
+          0,
+          -0.048,
+          0.005
+        ],
+        "socket_grip_l": [
+          -0.016,
+          -0.05,
+          -0.01
+        ],
+        "slot_optic": [
+          0,
+          0.036,
+          -0.048
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.019,
+          -0.21
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.01,
+          -0.145
+        ]
+      }
+    },
+    "fiveseven": {
+      "id": "fiveseven",
+      "name": "ES Five-Seven (Five-SeveN)",
+      "shortName": "Five-SeveN",
+      "proto": "Five-SeveN",
+      "caliber": "5.7×28mm",
+      "slot": "secondary",
+      "team": "CT",
+      "price": 750,
+      "killReward": 300,
+      "damage": 31,
+      "armorPen": 0.91,
+      "rpm": 400,
+      "range": 96,
+      "magSize": 20,
+      "reserveAmmo": 100,
+      "reloadTime": 2.2,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.0048,
+      "moveSpread": 0.022,
+      "jumpSpread": 0.09,
+      "recoilPitch": 0.019,
+      "recoilYaw": 0.009,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/fiveseven.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.195
+        ],
+        "socket_eject": [
+          0.018,
+          0.025,
+          -0.075
+        ],
+        "socket_grip_r": [
+          0,
+          -0.048,
+          0.005
+        ],
+        "socket_grip_l": [
+          -0.016,
+          -0.05,
+          -0.01
+        ],
+        "slot_optic": [
+          0,
+          0.036,
+          -0.045
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.195
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.01,
+          -0.14
+        ]
+      }
+    },
+    "m3": {
+      "id": "m3",
+      "name": "Leone 12 Gauge Super (M3)",
+      "shortName": "M3 Super",
+      "proto": "M3",
+      "caliber": "12 Gauge Buckshot",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 1700,
+      "killReward": 900,
+      "damage": 21,
+      "pellets": 8,
+      "falloffRate": 0.78,
+      "armorPen": 0.55,
+      "rpm": 68,
+      "range": 52,
+      "magSize": 8,
+      "reserveAmmo": 32,
+      "reloadTime": 3.1,
+      "maxSpeed": 5.75,
+      "baseSpread": 0.052,
+      "moveSpread": 0.024,
+      "jumpSpread": 0.075,
+      "recoilPitch": 0.062,
+      "recoilYaw": 0.016,
+      "automatic": false,
+      "glb": "res://assets/arsenal/glb/m3.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.026,
+          -0.72
+        ],
+        "socket_eject": [
+          0.028,
+          0.018,
+          -0.105
+        ],
+        "socket_grip_r": [
+          0,
+          -0.045,
+          0.03
+        ],
+        "socket_grip_l": [
+          0,
+          -0.01,
+          -0.37
+        ],
+        "slot_optic": [
+          0,
+          0.046,
+          -0.1
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.026,
+          -0.72
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.026,
+          -0.52
+        ],
+        "slot_stock": [
+          0,
+          -0.012,
+          0.065
+        ]
+      }
+    },
+    "xm1014": {
+      "id": "xm1014",
+      "name": "Leone YG1265 Auto Shotgun (XM1014)",
+      "shortName": "XM1014",
+      "proto": "XM1014",
+      "caliber": "12 Gauge Semi-Auto",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 3000,
+      "killReward": 900,
+      "damage": 17,
+      "pellets": 7,
+      "falloffRate": 0.8,
+      "armorPen": 0.62,
+      "rpm": 240,
+      "range": 55,
+      "magSize": 7,
+      "reserveAmmo": 32,
+      "reloadTime": 2.8,
+      "maxSpeed": 6,
+      "baseSpread": 0.048,
+      "moveSpread": 0.026,
+      "jumpSpread": 0.08,
+      "recoilPitch": 0.044,
+      "recoilYaw": 0.015,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/xm1014.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.026,
+          -0.695
+        ],
+        "socket_eject": [
+          0.028,
+          0.018,
+          -0.1
+        ],
+        "socket_grip_r": [
+          0,
+          -0.068,
+          0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.008,
+          -0.35
+        ],
+        "slot_optic": [
+          0,
+          0.048,
+          -0.1
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.026,
+          -0.695
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.028,
+          -0.5
+        ],
+        "slot_stock": [
+          0,
+          -0.008,
+          0.065
+        ]
+      }
+    },
+    "mac10": {
+      "id": "mac10",
+      "name": "Ingram MAC-10 (MAC-10)",
+      "shortName": "MAC-10",
+      "proto": "MAC-10",
+      "caliber": ".45 ACP",
+      "slot": "primary",
+      "team": "T",
+      "price": 1400,
+      "killReward": 600,
+      "damage": 29,
+      "armorPen": 0.48,
+      "rpm": 857,
+      "range": 72,
+      "magSize": 30,
+      "reserveAmmo": 100,
+      "reloadTime": 2.4,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.013,
+      "moveSpread": 0.024,
+      "jumpSpread": 0.085,
+      "recoilPitch": 0.021,
+      "recoilYaw": 0.016,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/mac10.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.275
+        ],
+        "socket_eject": [
+          0.025,
+          0.022,
+          -0.09
+        ],
+        "socket_grip_r": [
+          0,
+          -0.068,
+          -0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.045,
+          -0.185
+        ],
+        "slot_optic": [
+          0,
+          0.054,
+          -0.095
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.275
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.022,
+          -0.195
+        ],
+        "slot_stock": [
+          0,
+          0.01,
+          0.045
+        ]
+      }
+    },
+    "tmp": {
+      "id": "tmp",
+      "name": "Schmidt Machine Pistol (TMP)",
+      "shortName": "TMP",
+      "proto": "TMP",
+      "caliber": "9×19mm Silenced",
+      "slot": "primary",
+      "team": "CT",
+      "price": 1250,
+      "killReward": 600,
+      "damage": 26,
+      "armorPen": 0.5,
+      "rpm": 857,
+      "range": 76,
+      "magSize": 30,
+      "reserveAmmo": 120,
+      "reloadTime": 2.1,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.01,
+      "moveSpread": 0.021,
+      "jumpSpread": 0.08,
+      "recoilPitch": 0.017,
+      "recoilYaw": 0.013,
+      "automatic": true,
+      "silenced": true,
+      "glb": "res://assets/arsenal/glb/tmp.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.405
+        ],
+        "socket_eject": [
+          0.024,
+          0.022,
+          -0.085
+        ],
+        "socket_grip_r": [
+          0,
+          -0.066,
+          -0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.052,
+          -0.18
+        ],
+        "slot_optic": [
+          0,
+          0.052,
+          -0.105
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.215
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.024,
+          -0.18
+        ]
+      }
+    },
+    "mp5": {
+      "id": "mp5",
+      "name": "K&M Sub-Machine Gun (MP5)",
+      "shortName": "MP5",
+      "proto": "MP5",
+      "caliber": "9×19mm Parabellum",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 1500,
+      "killReward": 600,
+      "damage": 28,
+      "armorPen": 0.56,
+      "rpm": 750,
+      "range": 86,
+      "magSize": 30,
+      "reserveAmmo": 120,
+      "reloadTime": 2.35,
+      "maxSpeed": 6.25,
+      "baseSpread": 0.0075,
+      "moveSpread": 0.02,
+      "jumpSpread": 0.082,
+      "recoilPitch": 0.018,
+      "recoilYaw": 0.012,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/mp5.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.014,
+          -0.495
+        ],
+        "socket_eject": [
+          0.026,
+          0.02,
+          -0.105
+        ],
+        "socket_grip_r": [
+          0,
+          -0.068,
+          0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.014,
+          -0.31
+        ],
+        "slot_optic": [
+          0,
+          0.052,
+          -0.1
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.014,
+          -0.495
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.028,
+          -0.33
+        ],
+        "slot_stock": [
+          0,
+          0.004,
+          0.065
+        ]
+      }
+    },
+    "ump45": {
+      "id": "ump45",
+      "name": "K&M UMP45 (UMP-45)",
+      "shortName": "UMP-45",
+      "proto": "UMP-45",
+      "caliber": ".45 ACP",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 1700,
+      "killReward": 600,
+      "damage": 34,
+      "armorPen": 0.65,
+      "rpm": 570,
+      "range": 88,
+      "magSize": 25,
+      "reserveAmmo": 100,
+      "reloadTime": 2.6,
+      "maxSpeed": 6,
+      "baseSpread": 0.0085,
+      "moveSpread": 0.024,
+      "jumpSpread": 0.085,
+      "recoilPitch": 0.022,
+      "recoilYaw": 0.013,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/ump45.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.014,
+          -0.425
+        ],
+        "socket_eject": [
+          0.027,
+          0.022,
+          -0.1
+        ],
+        "socket_grip_r": [
+          0,
+          -0.07,
+          0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.016,
+          -0.275
+        ],
+        "slot_optic": [
+          0,
+          0.056,
+          -0.11
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.014,
+          -0.425
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.032,
+          -0.28
+        ],
+        "slot_stock": [
+          0,
+          0.004,
+          0.065
+        ]
+      }
+    },
+    "p90": {
+      "id": "p90",
+      "name": "ES C90 (P90)",
+      "shortName": "P90",
+      "proto": "P90",
+      "caliber": "5.7×28mm",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 2350,
+      "killReward": 300,
+      "damage": 26,
+      "armorPen": 0.76,
+      "rpm": 857,
+      "range": 85,
+      "magSize": 50,
+      "reserveAmmo": 100,
+      "reloadTime": 3.1,
+      "maxSpeed": 6.12,
+      "baseSpread": 0.009,
+      "moveSpread": 0.022,
+      "jumpSpread": 0.088,
+      "recoilPitch": 0.018,
+      "recoilYaw": 0.014,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/p90.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.012,
+          -0.34
+        ],
+        "socket_eject": [
+          0,
+          -0.055,
+          0.075
+        ],
+        "socket_grip_r": [
+          0,
+          -0.056,
+          0.015
+        ],
+        "socket_grip_l": [
+          0,
+          -0.056,
+          -0.165
+        ],
+        "slot_optic": [
+          0,
+          0.09,
+          -0.155
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.012,
+          -0.34
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.05,
+          -0.23
+        ]
+      }
+    },
+    "mp9": {
+      "id": "mp9",
+      "name": "K&M Sub-Machine Gun (MP5)",
+      "shortName": "MP5",
+      "proto": "MP5",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 1500,
+      "killReward": 600,
+      "damage": 28,
+      "armorPen": 0.56,
+      "rpm": 750,
+      "range": 82,
+      "magSize": 30,
+      "reserveAmmo": 120,
+      "reloadTime": 2.2,
+      "maxSpeed": 6.1,
+      "baseSpread": 0.009,
+      "moveSpread": 0.022,
+      "jumpSpread": 0.085,
+      "recoilPitch": 0.018,
+      "recoilYaw": 0.013,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/mp9.glb",
+      "sockets": null
+    },
+    "galil": {
+      "id": "galil",
+      "name": "IDF Defender (Galil)",
+      "shortName": "Galil",
+      "proto": "Galil",
+      "caliber": "5.56×45mm NATO",
+      "slot": "primary",
+      "team": "T",
+      "price": 2000,
+      "killReward": 300,
+      "damage": 31,
+      "armorPen": 0.775,
+      "rpm": 666,
+      "range": 120,
+      "magSize": 35,
+      "reserveAmmo": 90,
+      "reloadTime": 2.55,
+      "maxSpeed": 5.65,
+      "baseSpread": 0.0042,
+      "moveSpread": 0.058,
+      "jumpSpread": 0.16,
+      "recoilPitch": 0.026,
+      "recoilYaw": 0.016,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/galil.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.016,
+          -0.68
+        ],
+        "socket_eject": [
+          0.028,
+          0.022,
+          -0.105
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.012,
+          -0.345
+        ],
+        "slot_optic": [
+          0,
+          0.054,
+          -0.11
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.016,
+          -0.68
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.032,
+          -0.38
+        ],
+        "slot_stock": [
+          0,
+          -0.008,
+          0.075
+        ]
+      }
+    },
+    "famas": {
+      "id": "famas",
+      "name": "Clarion 5.56 (FAMAS)",
+      "shortName": "FAMAS",
+      "proto": "FAMAS",
+      "caliber": "5.56×45mm NATO",
+      "slot": "primary",
+      "team": "CT",
+      "price": 2250,
+      "killReward": 300,
+      "damage": 30,
+      "armorPen": 0.72,
+      "rpm": 666,
+      "range": 120,
+      "magSize": 25,
+      "reserveAmmo": 90,
+      "reloadTime": 2.6,
+      "maxSpeed": 5.65,
+      "baseSpread": 0.0036,
+      "moveSpread": 0.054,
+      "jumpSpread": 0.15,
+      "recoilPitch": 0.024,
+      "recoilYaw": 0.014,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/famas.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.525
+        ],
+        "socket_eject": [
+          0.028,
+          0.022,
+          0.125
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          -0.01
+        ],
+        "socket_grip_l": [
+          0,
+          -0.022,
+          -0.23
+        ],
+        "slot_optic": [
+          0,
+          0.11,
+          -0.085
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.525
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.036,
+          -0.295
+        ]
+      }
+    },
+    "ak47": {
+      "id": "ak47",
+      "name": "CV-47 (AK-47)",
+      "shortName": "AK-47",
+      "proto": "AK-47",
+      "caliber": "7.62×39mm",
+      "slot": "primary",
+      "team": "T",
+      "price": 2500,
+      "killReward": 300,
+      "damage": 36,
+      "armorPen": 0.78,
+      "rpm": 600,
+      "range": 135,
+      "magSize": 30,
+      "reserveAmmo": 90,
+      "reloadTime": 2.45,
+      "maxSpeed": 5.52,
+      "baseSpread": 0.0032,
+      "moveSpread": 0.068,
+      "jumpSpread": 0.17,
+      "recoilPitch": 0.031,
+      "recoilYaw": 0.019,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/ak47.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.015,
+          -0.695
+        ],
+        "socket_eject": [
+          0.028,
+          0.02,
+          -0.105
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.012,
+          -0.34
+        ],
+        "slot_optic": [
+          0,
+          0.052,
+          -0.11
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.015,
+          -0.695
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.034,
+          -0.36
+        ],
+        "slot_stock": [
+          0,
+          -0.014,
+          0.075
+        ]
+      }
+    },
+    "m4a1s": {
+      "id": "m4a1s",
+      "name": "Maverick M4A1 Carbine (M4A1)",
+      "shortName": "M4A1",
+      "proto": "M4A1",
+      "caliber": "5.56×45mm NATO",
+      "slot": "primary",
+      "team": "CT",
+      "price": 3100,
+      "killReward": 300,
+      "damage": 34,
+      "armorPen": 0.72,
+      "rpm": 666,
+      "range": 135,
+      "magSize": 30,
+      "reserveAmmo": 90,
+      "reloadTime": 2.4,
+      "maxSpeed": 5.75,
+      "baseSpread": 0.0025,
+      "moveSpread": 0.056,
+      "jumpSpread": 0.15,
+      "recoilPitch": 0.023,
+      "recoilYaw": 0.012,
+      "automatic": true,
+      "silenced": true,
+      "glb": "res://assets/arsenal/glb/m4a1s.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.016,
+          -0.785
+        ],
+        "socket_eject": [
+          0.028,
+          0.02,
+          -0.095
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.012,
+          -0.345
+        ],
+        "slot_optic": [
+          0,
+          0.088,
+          -0.1
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.016,
+          -0.6
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.034,
+          -0.36
+        ],
+        "slot_stock": [
+          0,
+          -0.004,
+          0.075
+        ]
+      }
+    },
+    "ssg08": {
+      "id": "ssg08",
+      "name": "Schmidt Scout (Scout)",
+      "shortName": "Scout",
+      "proto": "Scout",
+      "caliber": "7.62×51mm NATO",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 2750,
+      "killReward": 300,
+      "damage": 78,
+      "armorPen": 0.85,
+      "rpm": 48,
+      "range": 175,
+      "magSize": 10,
+      "reserveAmmo": 90,
+      "reloadTime": 2.8,
+      "maxSpeed": 6.5,
+      "scopedSpeed": 5.5,
+      "baseSpread": 0.028,
+      "scopedSpread": 0.0006,
+      "moveSpread": 0.062,
+      "jumpSpread": 0.045,
+      "recoilPitch": 0.045,
+      "recoilYaw": 0.01,
+      "automatic": false,
+      "hasScope": true,
+      "boltAction": true,
+      "glb": "res://assets/arsenal/glb/ssg08.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.022,
+          -0.82
+        ],
+        "socket_eject": [
+          0.028,
+          0.024,
+          -0.095
+        ],
+        "socket_grip_r": [
+          0,
+          -0.056,
+          0.03
+        ],
+        "socket_grip_l": [
+          0,
+          -0.016,
+          -0.35
+        ],
+        "slot_optic": [
+          0,
+          0.064,
+          -0.125
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.022,
+          -0.82
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.036,
+          -0.45
+        ],
+        "slot_stock": [
+          0,
+          -0.012,
+          0.075
+        ]
+      }
+    },
+    "sg552": {
+      "id": "sg552",
+      "name": "Krieg 552 (SG 552)",
+      "shortName": "SG 552",
+      "proto": "SG 552",
+      "caliber": "5.56×45mm NATO",
+      "slot": "primary",
+      "team": "T",
+      "price": 3500,
+      "killReward": 300,
+      "damage": 33,
+      "armorPen": 0.82,
+      "rpm": 666,
+      "scopedRpm": 450,
+      "range": 145,
+      "magSize": 30,
+      "reserveAmmo": 90,
+      "reloadTime": 2.65,
+      "maxSpeed": 5.85,
+      "scopedSpeed": 5,
+      "baseSpread": 0.003,
+      "scopedSpread": 0.0012,
+      "moveSpread": 0.058,
+      "jumpSpread": 0.16,
+      "recoilPitch": 0.026,
+      "recoilYaw": 0.014,
+      "automatic": true,
+      "hasScope": true,
+      "singleZoom": true,
+      "glb": "res://assets/arsenal/glb/sg552.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.016,
+          -0.62
+        ],
+        "socket_eject": [
+          0.028,
+          0.02,
+          -0.1
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.014,
+          -0.33
+        ],
+        "slot_optic": [
+          0,
+          0.06,
+          -0.1
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.016,
+          -0.62
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.034,
+          -0.35
+        ],
+        "slot_stock": [
+          0,
+          -0.008,
+          0.075
+        ]
+      }
+    },
+    "aug": {
+      "id": "aug",
+      "name": "Bullpup (AUG)",
+      "shortName": "AUG",
+      "proto": "AUG",
+      "caliber": "5.56×45mm NATO",
+      "slot": "primary",
+      "team": "CT",
+      "price": 3500,
+      "killReward": 300,
+      "damage": 32,
+      "armorPen": 0.82,
+      "rpm": 666,
+      "scopedRpm": 450,
+      "range": 145,
+      "magSize": 30,
+      "reserveAmmo": 90,
+      "reloadTime": 2.8,
+      "maxSpeed": 5.95,
+      "scopedSpeed": 5,
+      "baseSpread": 0.0026,
+      "scopedSpread": 0.001,
+      "moveSpread": 0.055,
+      "jumpSpread": 0.15,
+      "recoilPitch": 0.023,
+      "recoilYaw": 0.012,
+      "automatic": true,
+      "hasScope": true,
+      "singleZoom": true,
+      "glb": "res://assets/arsenal/glb/aug.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.018,
+          -0.575
+        ],
+        "socket_eject": [
+          0.028,
+          0.02,
+          0.13
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          -0.01
+        ],
+        "socket_grip_l": [
+          0,
+          -0.068,
+          -0.255
+        ],
+        "slot_optic": [
+          0,
+          0.095,
+          -0.115
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.018,
+          -0.575
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.034,
+          -0.255
+        ]
+      }
+    },
+    "sg550": {
+      "id": "sg550",
+      "name": "Krieg 550 Commando (SG 550)",
+      "shortName": "SG 550",
+      "proto": "SG 550",
+      "caliber": "5.56×45mm Auto-Sniper",
+      "slot": "primary",
+      "team": "CT",
+      "price": 4200,
+      "killReward": 300,
+      "damage": 70,
+      "armorPen": 0.82,
+      "rpm": 240,
+      "range": 175,
+      "magSize": 30,
+      "reserveAmmo": 90,
+      "reloadTime": 3.3,
+      "maxSpeed": 5.25,
+      "scopedSpeed": 3.75,
+      "baseSpread": 0.036,
+      "scopedSpread": 0.0008,
+      "moveSpread": 0.088,
+      "jumpSpread": 0.2,
+      "recoilPitch": 0.036,
+      "recoilYaw": 0.012,
+      "automatic": true,
+      "hasScope": true,
+      "boltAction": false,
+      "glb": "res://assets/arsenal/glb/sg550.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.02,
+          -0.84
+        ],
+        "socket_eject": [
+          0.028,
+          0.022,
+          -0.1
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.016,
+          -0.355
+        ],
+        "slot_optic": [
+          0,
+          0.062,
+          -0.115
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.02,
+          -0.84
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.038,
+          -0.45
+        ],
+        "slot_stock": [
+          0,
+          -0.008,
+          0.075
+        ]
+      }
+    },
+    "awp": {
+      "id": "awp",
+      "name": "Magnum Sniper Rifle (AWP)",
+      "shortName": "AWP",
+      "proto": "AWP",
+      "caliber": ".338 Lapua Magnum",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 4750,
+      "killReward": 100,
+      "damage": 118,
+      "armorPen": 0.975,
+      "rpm": 41,
+      "range": 190,
+      "magSize": 10,
+      "reserveAmmo": 30,
+      "reloadTime": 3.5,
+      "maxSpeed": 5.25,
+      "scopedSpeed": 3.75,
+      "baseSpread": 0.065,
+      "scopedSpread": 0.0004,
+      "moveSpread": 0.12,
+      "jumpSpread": 0.24,
+      "recoilPitch": 0.075,
+      "recoilYaw": 0.016,
+      "automatic": false,
+      "hasScope": true,
+      "boltAction": true,
+      "glb": "res://assets/arsenal/glb/awp.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.024,
+          -0.94
+        ],
+        "socket_eject": [
+          0.03,
+          0.026,
+          -0.095
+        ],
+        "socket_grip_r": [
+          0,
+          -0.064,
+          0.035
+        ],
+        "socket_grip_l": [
+          0,
+          -0.018,
+          -0.365
+        ],
+        "slot_optic": [
+          0,
+          0.068,
+          -0.13
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.024,
+          -0.94
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.04,
+          -0.5
+        ],
+        "slot_stock": [
+          0,
+          -0.012,
+          0.075
+        ]
+      }
+    },
+    "g3sg1": {
+      "id": "g3sg1",
+      "name": "D3/AU-1 (G3SG1)",
+      "shortName": "G3SG1",
+      "proto": "G3SG1",
+      "caliber": "7.62×51mm Auto-Sniper",
+      "slot": "primary",
+      "team": "T",
+      "price": 5000,
+      "killReward": 300,
+      "damage": 80,
+      "armorPen": 0.84,
+      "rpm": 240,
+      "range": 180,
+      "magSize": 20,
+      "reserveAmmo": 90,
+      "reloadTime": 3.5,
+      "maxSpeed": 5.25,
+      "scopedSpeed": 3.75,
+      "baseSpread": 0.038,
+      "scopedSpread": 0.0009,
+      "moveSpread": 0.092,
+      "jumpSpread": 0.21,
+      "recoilPitch": 0.042,
+      "recoilYaw": 0.014,
+      "automatic": true,
+      "hasScope": true,
+      "boltAction": false,
+      "glb": "res://assets/arsenal/glb/g3sg1.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.02,
+          -0.845
+        ],
+        "socket_eject": [
+          0.028,
+          0.022,
+          -0.1
+        ],
+        "socket_grip_r": [
+          0,
+          -0.074,
+          0.025
+        ],
+        "socket_grip_l": [
+          0,
+          -0.016,
+          -0.355
+        ],
+        "slot_optic": [
+          0,
+          0.062,
+          -0.115
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.02,
+          -0.845
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.038,
+          -0.45
+        ],
+        "slot_stock": [
+          0,
+          -0.008,
+          0.075
+        ]
+      }
+    },
+    "m249": {
+      "id": "m249",
+      "name": "M249 (M249)",
+      "shortName": "M249",
+      "proto": "M249",
+      "caliber": "5.56×45mm Belt (100)",
+      "slot": "primary",
+      "team": "ANY",
+      "price": 5750,
+      "killReward": 300,
+      "damage": 34,
+      "armorPen": 0.8,
+      "rpm": 750,
+      "range": 130,
+      "magSize": 100,
+      "reserveAmmo": 200,
+      "reloadTime": 4.5,
+      "maxSpeed": 5.5,
+      "baseSpread": 0.0052,
+      "moveSpread": 0.068,
+      "jumpSpread": 0.19,
+      "recoilPitch": 0.028,
+      "recoilYaw": 0.018,
+      "automatic": true,
+      "glb": "res://assets/arsenal/glb/m249.glb",
+      "sockets": {
+        "socket_muzzle": [
+          0,
+          0.02,
+          -0.78
+        ],
+        "socket_eject": [
+          0.038,
+          0.024,
+          -0.12
+        ],
+        "socket_grip_r": [
+          0,
+          -0.082,
+          0.035
+        ],
+        "socket_grip_l": [
+          -0.018,
+          -0.02,
+          -0.39
+        ],
+        "slot_optic": [
+          0,
+          0.068,
+          -0.12
+        ],
+        "slot_muzzle_attach": [
+          0,
+          0.02,
+          -0.78
+        ],
+        "slot_underbarrel": [
+          0,
+          -0.048,
+          -0.48
+        ],
+        "slot_stock": [
+          0,
+          -0.01,
+          0.095
+        ]
+      }
+    }
+  }
+}
