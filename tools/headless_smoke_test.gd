@@ -60,7 +60,11 @@ func _run_checks() -> void:
 		return
 
 	var expected_textures: Array[String] = [
-		"asphalt_albedo.png", "asphalt_normal.png", "asphalt_roughness.png",
+		"asphalt_albedo.png", "asphalt_normal.png", "asphalt_roughness.png", "asphalt_mask.png",
+		"carbon_albedo.png", "carbon_normal.png", "carbon_roughness.png",
+		"car_paint_albedo.png", "car_paint_normal.png", "car_paint_roughness.png",
+		"titanium_scratched_albedo.png", "titanium_scratched_normal.png", "titanium_scratched_roughness.png",
+		"glow_halo.png",
 		"wall_albedo.png", "wall_normal.png", "wall_roughness.png", "wall_graphic_albedo.png",
 		"deck_albedo.png", "deck_normal.png", "deck_roughness.png",
 		"container_albedo.png", "container_normal.png",
@@ -77,10 +81,10 @@ func _run_checks() -> void:
 	for tex_name in expected_textures:
 		var tp := "res://assets/textures/" + tex_name
 		if not ResourceLoader.exists(tp):
-			_fail("Missing imported exact web texture: " + tp)
+			_fail("Missing imported exact PBR texture: " + tp)
 			return
 
-	# 3. Boot Main scene (builds batched Dust 2 world, Storm Sky, Player, CombatFx, HUD, Main Menu)
+	# 3. Boot Main scene (builds batched Dust 2 world, Storm Sky, Planar Reflections, 3D LUT, Player, CombatFx, HUD)
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	if main_scene == null:
 		_fail("Failed to load res://scenes/main.tscn")
@@ -89,7 +93,7 @@ func _run_checks() -> void:
 	add_child(main_inst)
 	await get_tree().process_frame
 
-	# 4. Verify world built cleanly (doors, waypoints, glass panes)
+	# 4. Verify world built cleanly (doors, waypoints, glass panes, Planar Reflectors, 3D LUT, 0 placement warnings!)
 	var world: Dust2World = main_inst.world
 	if world == null or world.glass_panes.size() < 150:
 		_fail("Dust2World failed to build glass panes")
@@ -99,6 +103,15 @@ func _run_checks() -> void:
 		return
 	if world.doors.size() != 3:
 		_fail("Expected 3 Dust2 futuristic doors, got %d" % world.doors.size())
+		return
+	if world.reflectors.size() != 2:
+		_fail("Expected 2 PlanarReflectors (Main Road + Site A), got %d" % world.reflectors.size())
+		return
+	if world.color_lut_3d == null or world.world_env.environment.adjustment_color_correction != world.color_lut_3d:
+		_fail("Cinema 3D Color Grading LUT not bound to WorldEnvironment")
+		return
+	if not world.placement_warnings.is_empty():
+		_fail("Obstacle placement validator failed: " + "; ".join(world.placement_warnings))
 		return
 	var b_door_ok: bool = false
 	for d in world.doors:
@@ -111,7 +124,7 @@ func _run_checks() -> void:
 		_fail("b_doors missing or wrong rot_y orientation!")
 		return
 
-	# 5. Test single-sheet glass localized cracking, jagged polygonal hole punching & point-in-hole physics!
+	# 5. Test single-sheet glass localized cracking, jagged polygonal hole punching, point-in-hole & HE blast overpressure!
 	var pane: ShatterGlassPane = world.glass_panes[0]
 	var r1: Dictionary = pane.apply_bullet_damage(pane.global_position, 32.0, false)
 	if bool(r1.get("shattered", true)) or pane.holes.size() != 0:
@@ -123,6 +136,11 @@ func _run_checks() -> void:
 		return
 	if not pane.is_point_in_hole(pane.global_position):
 		_fail("is_point_in_hole failed at punched hole center")
+		return
+	var pane_blast: ShatterGlassPane = world.glass_panes[1]
+	world.apply_explosion_to_glass(pane_blast.global_position + Vector3(0.0, 0.0, 1.5), "he", null)
+	if pane_blast.impact_count == 0:
+		_fail("HE explosion failed to fracture nearby glass pane")
 		return
 
 	# 6. Start a live match with bots & verify Mixamo animations + full Buy Menu + shop
@@ -179,9 +197,10 @@ func _run_checks() -> void:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: v1.4.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d exact_textures=%d waypoints=%d doors=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d ws=%s callout=%s" % [
+	print("VERIFICATION_PASS: v1.5.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d ws=%s callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
 		wav_count, expected_textures.size(), world.waypoints.size(), world.doors.size(),
-		world.glass_panes.size(), main_inst.bots.size(), animated_bots, buy_count, NetworkManager.ws_url, callout
+		world.reflectors.size(), world.placement_warnings.size(), world.glass_panes.size(),
+		main_inst.bots.size(), animated_bots, buy_count, NetworkManager.ws_url, callout
 	])
 	get_tree().quit(0)

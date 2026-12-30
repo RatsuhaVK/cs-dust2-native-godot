@@ -188,9 +188,11 @@ func _process(delta: float) -> void:
 		menu_camera.position = Vector3(sin(menu_orbit_angle) * 34.0, 17.5, cos(menu_orbit_angle) * 34.0)
 		menu_camera.look_at(Vector3(0.0, 2.0, -6.0), Vector3.UP)
 		world.update_weather(delta, menu_camera.position)
+		world.update_planar_reflections(menu_camera)
 		return
 
 	world.update_weather(delta, player.camera.global_position)
+	world.update_planar_reflections(player.camera)
 
 	# 1. Online Replication: 24 Hz local player_state + 20 Hz Host world_snapshot!
 	if is_online_match and NetworkManager.is_in_room:

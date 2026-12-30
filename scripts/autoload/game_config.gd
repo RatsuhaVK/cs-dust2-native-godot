@@ -35,6 +35,7 @@ var live_avg_ms: float = 16.7
 
 var _world_env: WorldEnvironment = null
 var _sun_light: DirectionalLight3D = null
+var _reflectors: Array = []
 
 
 func _ready() -> void:
@@ -77,9 +78,10 @@ func _recompute_stats() -> void:
 	live_one_percent_low = int(round(1000.0 / maxf(0.1, live_p99_ms)))
 
 
-func bind_scene_rendering(world_env: WorldEnvironment, sun_light: DirectionalLight3D) -> void:
+func bind_scene_rendering(world_env: WorldEnvironment, sun_light: DirectionalLight3D, reflectors: Array = []) -> void:
 	_world_env = world_env
 	_sun_light = sun_light
+	_reflectors = reflectors
 	apply_graphics_to_viewport()
 
 
@@ -135,37 +137,48 @@ func apply_graphics_to_viewport() -> void:
 			vp.scaling_3d_scale = 1.0
 			vp.msaa_3d = Viewport.MSAA_4X if not is_mobile else Viewport.MSAA_2X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-			_apply_env(true, true, true, true, 0.55)
+			_apply_env(true, true, true, true, 0.72, 0.26)
 			_apply_shadows(true, 1.0)
+			_apply_planar_reflections(true, 448 if not is_mobile else 320, 2)
 		"high":
 			vp.scaling_3d_scale = 1.0 if not is_mobile else 0.90
 			vp.msaa_3d = Viewport.MSAA_2X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-			_apply_env(not is_mobile, true, not is_mobile, true, 0.45)
+			_apply_env(not is_mobile, true, not is_mobile, true, 0.64, 0.22)
 			_apply_shadows(true, 0.85)
+			_apply_planar_reflections(true, 384 if not is_mobile else 288, 2 if not is_mobile else 3)
 		"medium":
-			vp.scaling_3d_scale = 0.88 if not is_mobile else 0.80
+			vp.scaling_3d_scale = 0.88 if not is_mobile else 0.82
 			vp.msaa_3d = Viewport.MSAA_DISABLED
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-			_apply_env(false, true, false, false, 0.35)
+			_apply_env(false, true, false, false, 0.56, 0.18)
 			_apply_shadows(true, 0.65)
+			_apply_planar_reflections(true, 288 if not is_mobile else 256, 3 if not is_mobile else 4)
 		_: # low (Performance)
 			vp.scaling_3d_scale = 0.78 if not is_mobile else 0.72
 			vp.msaa_3d = Viewport.MSAA_DISABLED
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-			_apply_env(false, false, false, false, 0.0)
+			_apply_env(false, true, false, false, 0.34, 0.10)
 			_apply_shadows(false, 0.0)
+			_apply_planar_reflections(false, 192, 6)
 
 
-func _apply_env(ssr: bool, glow: bool, vol_fog: bool, ssao: bool, glow_intensity: float) -> void:
+func _apply_env(ssr: bool, glow: bool, vol_fog: bool, ssao: bool, glow_intensity: float, glow_bloom: float = 0.22) -> void:
 	if _world_env == null or _world_env.environment == null:
 		return
 	var env: Environment = _world_env.environment
 	env.ssr_enabled = ssr
 	env.glow_enabled = glow
 	env.glow_intensity = glow_intensity
+	env.glow_bloom = glow_bloom
 	env.volumetric_fog_enabled = vol_fog
 	env.ssao_enabled = ssao
+
+
+func _apply_planar_reflections(enabled: bool, resolution: int, skip: int) -> void:
+	for refl in _reflectors:
+		if is_instance_valid(refl) and refl.has_method("set_quality"):
+			refl.set_quality(enabled, resolution, skip)
 
 
 func _apply_shadows(enabled: bool, max_dist_scale: float) -> void:

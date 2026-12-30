@@ -84,7 +84,7 @@ window.__extractAll = () => {
   out['asphalt_albedo.png'] = canvasToB64(a.colorMap);
   out['asphalt_normal.png'] = canvasToB64(a.normalMap);
   out['asphalt_roughness.png'] = canvasToB64(a.roughnessMap);
-  out['asphalt_mask.png'] = canvasToB64(a.puddleMask || a.maskMap);
+  out['asphalt_mask.png'] = canvasToB64(a.puddleMaskMap || a.puddleMask || a.maskMap);
 
   out['wall_albedo.png'] = canvasToB64(mats.wall.map);
   out['wall_normal.png'] = canvasToB64(mats.wall.normalMap);

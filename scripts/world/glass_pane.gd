@@ -196,20 +196,21 @@ func apply_bullet_damage(world_hit_pos: Vector3, damage: float, is_explosion: bo
 			var step_f: float = len_sc / float(segs)
 			cur += Vector2(cos(cur_a) * rx_px * step_f, sin(cur_a) * ry_px * step_f)
 			pts.append(cur)
-		# Dark refraction shadow + bright specular white fracture line
-		var dark_col := Color(0.04, 0.11, 0.17, 0.78)
-		var bright_col := Color(0.93, 0.99, 1.0, 0.96)
+		# High-contrast dark refraction shadow + bright specular crystal fracture line
+		var dark_col := Color(0.03, 0.09, 0.15, 0.88)
+		var bright_col := Color(0.96, 1.0, 1.0, 0.99)
 		for s in pts.size() - 1:
-			_draw_line_aa(pts[s] + Vector2(1.0, 1.0), pts[s + 1] + Vector2(1.0, 1.0), dark_col, 1.4)
-			_draw_line_aa(pts[s], pts[s + 1], bright_col, 1.1)
+			_draw_line_aa(pts[s] + Vector2(1.2, 1.2), pts[s + 1] + Vector2(1.2, 1.2), dark_col, 1.7)
+			_draw_line_aa(pts[s], pts[s + 1], bright_col, 1.3)
 
 	# 4. Tight Concentric Spiderweb Cross-Cracks
-	var ring_count: int = mini(4, int(round(1.0 + severity * 1.1)))
-	var web_col := Color(0.89, 0.98, 1.0, 0.84)
+	var ring_count: int = mini(4, int(round(1.0 + severity * 1.15)))
+	var web_dark := Color(0.05, 0.12, 0.18, 0.62)
+	var web_col := Color(0.94, 0.99, 1.0, 0.92)
 	for r_idx in range(1, ring_count + 1):
 		var frac: float = (float(r_idx) / (float(ring_count) + 0.75)) * rng.randf_range(0.64, 0.80)
 		for i in ray_angles.size():
-			if rng.randf() < 0.26:
+			if rng.randf() < 0.24:
 				continue
 			var a0: float = ray_angles[i]
 			var a1: float = ray_angles[(i + 1) % ray_angles.size()]
@@ -217,7 +218,8 @@ func apply_bullet_damage(world_hit_pos: Vector3, damage: float, is_explosion: bo
 			var r1: float = frac * rng.randf_range(0.86, 1.14)
 			var p0 := Vector2(cx + cos(a0) * rx_px * r0, cy + sin(a0) * ry_px * r0)
 			var p1 := Vector2(cx + cos(a1) * rx_px * r1, cy + sin(a1) * ry_px * r1)
-			_draw_line_aa(p0, p1, web_col, 1.0)
+			_draw_line_aa(p0 + Vector2(0.8, 0.8), p1 + Vector2(0.8, 0.8), web_dark, 1.2)
+			_draw_line_aa(p0, p1, web_col, 1.1)
 
 	# 5. SIGNIFICANT DAMAGE PUNCHES A REAL JAGGED POLYGONAL HOLE OUT OF THE GLASS!
 	var shattered_now: bool = false

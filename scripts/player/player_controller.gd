@@ -194,6 +194,7 @@ func equip_weapon(weapon_id: String) -> void:
 	viewmodel_inst.position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
 	viewmodel_inst.rotation = Vector3(float(rot_arr[0]), float(rot_arr[1]), float(rot_arr[2]))
 	viewmodel_inst.scale = Vector3.ONE * sc
+	_set_layer_recursive(viewmodel_inst, PlanarReflector.REFLECTOR_VISUAL_LAYER)
 	viewmodel_rig.add_child(viewmodel_inst)
 
 	if muzzle_corona:
@@ -201,6 +202,14 @@ func equip_weapon(weapon_id: String) -> void:
 		muzzle_corona.position = Vector3(float(m_arr[0]), float(m_arr[1]), float(m_arr[2])) + viewmodel_inst.position
 		var fsc: float = float(prof.get("flashScale", 1.0))
 		muzzle_corona.scale = Vector3.ONE * maxf(0.35, fsc)
+		muzzle_corona.layers = PlanarReflector.REFLECTOR_VISUAL_LAYER
+
+
+func _set_layer_recursive(node: Node, layer_mask: int) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = layer_mask
+	for ch in node.get_children():
+		_set_layer_recursive(ch, layer_mask)
 
 
 func select_slot(slot_name: String) -> void:
