@@ -49,12 +49,18 @@ func _create_leaf(w: float, h: float, door_mat: Material, trim_mat: Material) ->
 	return body
 
 
+var _was_open_target: bool = false
+
+
 func _physics_process(delta: float) -> void:
 	var someone_near: bool = false
 	for node in get_tree().get_nodes_in_group("combatants"):
-		if node is Node3D and node.global_position.distance_squared_to(global_position) < trigger_radius * trigger_radius:
+		if node is Node3D and bool(node.get("alive")) and node.global_position.distance_squared_to(global_position) < trigger_radius * trigger_radius:
 			someone_near = true
 			break
+	if someone_near != _was_open_target:
+		_was_open_target = someone_near
+		AudioManager.play_door(someone_near, global_position + Vector3(0, 1.6, 0))
 	var target: float = 1.0 if someone_near else 0.0
 	var speed: float = 2.6 if target > open_progress else 1.7
 	open_progress = move_toward(open_progress, target, delta * speed)

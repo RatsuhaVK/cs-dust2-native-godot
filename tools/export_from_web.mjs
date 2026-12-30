@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-// Extracts canonical weapons, operators, and Dust 2 world geometry from cs2-dust2-web-mobile
-// into clean, hot-patchable JSON manifests for Godot 4 (data/weapons.json, data/operators.json, data/dust2_map.json).
+// Full 1:1 extractor from cs2-dust2-web-mobile -> Godot 4 native JSON manifests:
+// - data/weapons.json (all 27+ weapons + exact FP/TP render profiles + grip anchors + sockets)
+// - data/operators.json (all 7 CT/T operators)
+// - data/dust2_map.json (ALL solids + ALL visual-only trims/mullions/neon strips + ramps +
+//   single-sheet shatter glass + doors + cyber cars + graffiti murals + floor decals +
+//   neon signs + streetlamps + 34-node Dijkstra bot waypoint graph + bot difficulties!)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,16 +14,21 @@ const WEB_ROOT = '/home/antigravity/RatsuhaVK/cs2-dust2-web-mobile';
 const OUT_DIR = '/home/antigravity/RatsuhaVK/cs-dust2-native-godot/data';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-// 1. Export Weapons & Buy Catalog
+// 1. Export Weapons + exact WEAPON_RENDER_PROFILES from models.js
 const physMod = await import(pathToFileURL(path.join(WEB_ROOT, 'public/js/physics-weapons.js')).href);
 const arsenalManifest = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'assets/arsenal/manifest.json'), 'utf8'));
 const glbById = new Map((arsenalManifest.weapons || []).map((w) => [w.id, w]));
 
+const modelsSrc = fs.readFileSync(path.join(WEB_ROOT, 'public/js/models.js'), 'utf8');
+const profMatch = modelsSrc.match(/const WEAPON_RENDER_PROFILES = (\{[\s\S]*?\n\});/);
+const renderProfiles = profMatch ? Function(`return (${profMatch[1]})`)() : {};
+
 const weaponsOut = {
-  version: '1.0.0',
+  version: '1.1.0',
   player_constants: physMod.PLAYER_CONSTANTS,
   categories: physMod.BUY_CATEGORIES,
   catalog: physMod.BUY_CATALOG,
+  render_profiles: renderProfiles,
   weapons: {}
 };
 
@@ -29,7 +38,8 @@ for (const [id, wep] of Object.entries(physMod.WEAPONS)) {
     ...wep,
     id,
     glb: `res://assets/arsenal/glb/${id}.glb`,
-    sockets: m?.sockets || null
+    sockets: m?.sockets || null,
+    render: renderProfiles[id] || null
   };
 }
 fs.writeFileSync(path.join(OUT_DIR, 'weapons.json'), JSON.stringify(weaponsOut, null, 2));
@@ -37,7 +47,7 @@ fs.writeFileSync(path.join(OUT_DIR, 'weapons.json'), JSON.stringify(weaponsOut, 
 // 2. Export Operators
 const opsMod = await import(pathToFileURL(path.join(WEB_ROOT, 'public/js/operators.js')).href);
 const operatorsOut = {
-  version: '1.0.0',
+  version: '1.1.0',
   team_operators: opsMod.TEAM_OPERATORS,
   operators: {}
 };
@@ -50,10 +60,16 @@ for (const [id, op] of Object.entries(opsMod.OPERATORS)) {
 }
 fs.writeFileSync(path.join(OUT_DIR, 'operators.json'), JSON.stringify(operatorsOut, null, 2));
 
-// 3. Extract Canonical Dust 2 Geometry (boxes, ramps, glass panes, doors, spawns, bombsites, neon signs, streetlamps, skyline)
+// 3. Export 34-node Tactical Dust 2 Waypoint Graph & Bot Difficulties from bots.js
+const botsSrc = fs.readFileSync(path.join(WEB_ROOT, 'public/js/bots.js'), 'utf8');
+const wpMatch = botsSrc.match(/export const DUST2_WAYPOINTS = (\[[\s\S]*?\n\]);/);
+const diffMatch = botsSrc.match(/export const BOT_DIFFICULTIES = (\[[\s\S]*?\n\]);/);
+const waypoints = wpMatch ? Function(`return (${wpMatch[1]})`)() : [];
+const botDifficulties = diffMatch ? Function(`return (${diffMatch[1]})`)() : [];
+
+// 4. Extract FULL Canonical Dust 2 Geometry (including visualOnly trims, mullions, neon strips, cars, murals, decals!)
 const mapSrc = fs.readFileSync(path.join(WEB_ROOT, 'public/js/map-dust2.js'), 'utf8');
 
-// Parse neon signs & streetlamps & skyscrapers cleanly from map-dust2.js
 const neonSigns = [];
 for (const m of mapSrc.matchAll(/addNeonSign\(([^)]+)\);/g)) {
   const args = Function(`return [${m[1]}]`)();
@@ -76,6 +92,8 @@ for (const m of mapSrc.matchAll(/addStreetLamp\(([^;]+)\);/g)) {
       arm_x: args[3], arm_z: args[4],
       height: opts.height ?? 6.4,
       arm_len: opts.armLen ?? 1.7,
+      cone_radius: opts.coneRadius ?? 3.4,
+      cone_opacity: opts.coneOpacity ?? 0.21,
       color: '#' + ((opts.color ?? 0xffab4a) >>> 0).toString(16).padStart(6, '0'),
       with_light: opts.withPointLight !== false,
       ceiling_mount: Boolean(opts.ceilingMount)
@@ -83,7 +101,34 @@ for (const m of mapSrc.matchAll(/addStreetLamp\(([^;]+)\);/g)) {
   } catch {}
 }
 
-// Run buildDust2Map inside a minimal DOM/Canvas2D + WebGL shim to capture 100% of world.solids, ramps, glassElements, doors, spawns, bombsites!
+const murals = [];
+for (const m of mapSrc.matchAll(/addWallMural\(([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),([^,]+),\s*graf\.(\w+)\);/g)) {
+  murals.push({
+    x: Number(Function(`return (${m[1]})`)()),
+    y: Number(Function(`return (${m[2]})`)()),
+    z: Number(Function(`return (${m[3]})`)()),
+    w: Number(Function(`return (${m[4]})`)()),
+    h: Number(Function(`return (${m[5]})`)()),
+    rot_y: Number(Function(`return (${m[6]})`)()),
+    mural: m[7]
+  });
+}
+
+const cyberCars = [];
+for (const m of mapSrc.matchAll(/addCyberCar\(([^)]+)\);/g)) {
+  const args = Function(`return [${m[1]}]`)();
+  cyberCars.push({
+    min_x: args[0], max_x: args[1], floor_y: args[2],
+    min_z: args[3], max_z: args[4], dir_z: args[5] ?? 1
+  });
+}
+
+const floorDecals = [
+  { x: 30.5, y: 2.63, z: -35.5, w: 14, h: 12, site: 'A' },
+  { x: -34.0, y: 0.03, z: -35.0, w: 14, h: 12, site: 'B' }
+];
+
+// Minimal Canvas2D + WebGL shim to execute buildDust2Map and record EVERY box (solid + visualOnly) with its exact material key!
 function makeFakeCtx(w, h) {
   const data = new Uint8ClampedArray(w * h * 4);
   const grad = { addColorStop() {} };
@@ -101,34 +146,49 @@ function makeFakeCtx(w, h) {
     putImageData() {}
   };
 }
-
 globalThis.document = {
   createElement(tag) {
     if (tag === 'canvas') {
-      return {
-        width: 256, height: 256,
-        getContext() { return makeFakeCtx(this.width || 256, this.height || 256); }
-      };
+      return { width: 256, height: 256, getContext() { return makeFakeCtx(this.width || 256, this.height || 256); } };
     }
     return {};
   }
 };
 globalThis.window = { innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1 };
 
-// Rewrite '/vendor/three.module.js' and 'three/addons/...' imports in a temp copy so Node resolves directly from cs2-dust2-web-mobile/node_modules
 const threeUrl = pathToFileURL(path.join(WEB_ROOT, 'node_modules/three/build/three.module.js')).href;
 const bguUrl = pathToFileURL(path.join(WEB_ROOT, 'node_modules/three/examples/jsm/utils/BufferGeometryUtils.js')).href;
-const tmpDir = '/tmp/dust2_extract_shim';
+const tmpDir = '/tmp/dust2_extract_shim_v2';
 fs.mkdirSync(tmpDir, { recursive: true });
 
 const fxSrc = fs.readFileSync(path.join(WEB_ROOT, 'public/js/map-fx.js'), 'utf8')
   .replaceAll("'/vendor/three.module.js'", JSON.stringify(threeUrl));
 fs.writeFileSync(path.join(tmpDir, 'map-fx.js'), fxSrc);
 
-const dust2ShimSrc = mapSrc
+// Instrument map-dust2.js to tag every material name & record every non-glass addBox call (both colliding & visualOnly!)
+let dust2ShimSrc = mapSrc
   .replaceAll("'/vendor/three.module.js'", JSON.stringify(threeUrl))
   .replaceAll("'/vendor/addons/utils/BufferGeometryUtils.js'", JSON.stringify(bguUrl))
   .replaceAll("'three/addons/utils/BufferGeometryUtils.js'", JSON.stringify(bguUrl));
+
+dust2ShimSrc = dust2ShimSrc.replace(
+  '  function addBox(minX, maxX, minY, maxY, minZ, maxZ, mat, tag = \'wall\', opts = {}) {',
+  `  for (const [mk, mv] of Object.entries(mats)) { if (mv && typeof mv === 'object') mv._matKey = mk; }
+  world._exportedBoxes = [];
+  function addBox(minX, maxX, minY, maxY, minZ, maxZ, mat, tag = 'wall', opts = {}) {
+    if (mat !== mats.glass && maxX > minX && maxY > minY && maxZ > minZ) {
+      world._exportedBoxes.push({
+        min_x: Number(minX.toFixed(3)), max_x: Number(maxX.toFixed(3)),
+        min_y: Number(minY.toFixed(3)), max_y: Number(maxY.toFixed(3)),
+        min_z: Number(minZ.toFixed(3)), max_z: Number(maxZ.toFixed(3)),
+        tag: tag || 'wall',
+        mat: mat?._matKey || 'wall',
+        visual_only: Boolean(opts.visualOnly),
+        no_collide: Boolean(opts.noCollide || opts.visualOnly),
+        no_raycast: Boolean(opts.noRaycast || opts.visualOnly)
+      });
+    }`
+);
 fs.writeFileSync(path.join(tmpDir, 'map-dust2.js'), dust2ShimSrc);
 
 const THREE = await import(threeUrl);
@@ -145,34 +205,11 @@ const fakeRenderer = {
   shadowMap: { enabled: false, autoUpdate: false, needsUpdate: false },
   state: { buffers: { depth: { setMask() {} } } }
 };
-
-// Stub PMREMGenerator so headless extraction doesn't need a WebGL context
 THREE.PMREMGenerator.prototype.fromScene = () => ({ texture: new THREE.Texture() });
 THREE.PMREMGenerator.prototype.fromEquirectangular = () => ({ texture: new THREE.Texture() });
 THREE.PMREMGenerator.prototype.dispose = () => {};
 
 const world = buildDust2Map(scene, fakeRenderer);
-
-// Cleanly serialize solids (excluding glass solids which are stored in glass_panes, and door leaf dynamic solids which are stored in doors)
-const glassSolidIds = new Set((world.glassElements || []).map((g) => g.id));
-const doorLeafSet = new Set();
-for (const d of (world.doors || [])) {
-  if (d.leftSolid) doorLeafSet.add(d.leftSolid);
-  if (d.rightSolid) doorLeafSet.add(d.rightSolid);
-}
-
-const solids = [];
-for (const s of (world.solids || [])) {
-  if (s.glassId && glassSolidIds.has(s.glassId)) continue;
-  if (doorLeafSet.has(s)) continue;
-  solids.push({
-    min_x: Number(s.minX.toFixed(3)), max_x: Number(s.maxX.toFixed(3)),
-    min_y: Number(s.minY.toFixed(3)), max_y: Number(s.maxY.toFixed(3)),
-    min_z: Number(s.minZ.toFixed(3)), max_z: Number(s.maxZ.toFixed(3)),
-    tag: s.tag || 'wall',
-    no_collide: Boolean(s.noCollide)
-  });
-}
 
 const ramps = (world.ramps || []).map((r) => ({
   min_x: Number(r.minX.toFixed(3)), max_x: Number(r.maxX.toFixed(3)),
@@ -201,16 +238,21 @@ const doors = (world.doors || []).map((d) => ({
 }));
 
 const dust2Out = {
-  version: '1.0.0',
+  version: '1.1.0',
   name: 'de_dust2',
   spawns: world.spawns,
   bombsites: world.bombsites,
-  solids,
+  solids: world._exportedBoxes || [],
   ramps,
   glass_panes: glassPanes,
   doors,
   neon_signs: neonSigns,
   street_lamps: streetLamps,
+  murals,
+  cyber_cars: cyberCars,
+  floor_decals: floorDecals,
+  waypoints,
+  bot_difficulties: botDifficulties,
   radar_walls: (world.radarWalls || []).map((w) => ({
     min_x: Number(w.minX.toFixed(2)), max_x: Number(w.maxX.toFixed(2)),
     min_z: Number(w.minZ.toFixed(2)), max_z: Number(w.maxZ.toFixed(2))
@@ -222,11 +264,16 @@ fs.rmSync(tmpDir, { recursive: true, force: true });
 
 console.log(JSON.stringify({
   weapons: Object.keys(weaponsOut.weapons).length,
+  render_profiles: Object.keys(renderProfiles).length,
   operators: Object.keys(operatorsOut.operators).length,
-  solids: solids.length,
+  boxes_total: dust2Out.solids.length,
+  visual_boxes: dust2Out.solids.filter((b) => b.visual_only).length,
   ramps: ramps.length,
   glass_panes: glassPanes.length,
   doors: doors.length,
   neon_signs: neonSigns.length,
-  street_lamps: streetLamps.length
+  street_lamps: streetLamps.length,
+  murals: murals.length,
+  cyber_cars: cyberCars.length,
+  waypoints: waypoints.length
 }, null, 2));

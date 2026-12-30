@@ -62,7 +62,7 @@ func apply_bullet_damage(world_hit_pos: Vector3, damage: float) -> void:
 	_shader_mat.set_shader_parameter("hit_count", _hits.size())
 	for i in _hits.size():
 		_shader_mat.set_shader_parameter("hit_%d" % i, _hits[i])
-	AudioManager.play_sfx("glass_hit", -5.0, 0.12)
+	AudioManager.play_glass(false, world_hit_pos)
 
 
 func _ensure_unique_damage_material() -> void:
@@ -79,7 +79,7 @@ func _shatter_completely() -> void:
 	is_broken = true
 	_mesh_inst.visible = false
 	_col_shape.disabled = true
-	AudioManager.play_sfx("glass_break", -2.0, 0.10)
+	AudioManager.play_glass(true, global_position)
 
 
 func reset_pane(shared_base_mat: Material) -> void:

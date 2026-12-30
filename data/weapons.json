@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "player_constants": {
     "RADIUS": 0.42,
     "STAND_HEIGHT": 1.78,
@@ -437,6 +437,1281 @@
       "desc": "Эксклюзив Террористов: заряд с таймером для подрыва точек А и Б (выдаётся отряду Т на старте раунда)."
     }
   ],
+  "render_profiles": {
+    "glock": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.82,
+      "defaultMuzzle": [
+        0,
+        0.025,
+        -0.22
+      ],
+      "defaultEject": [
+        0.022,
+        0.032,
+        -0.07
+      ],
+      "fp": {
+        "pos": [
+          -0.03,
+          0.02,
+          -0.06
+        ],
+        "rot": [
+          0.02,
+          0.06,
+          0
+        ],
+        "scale": 1.08
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.022,
+          -0.035
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.05
+      }
+    },
+    "usps": {
+      "twoHanded": false,
+      "isSilenced": true,
+      "hasSideVents": false,
+      "flashScale": 0.38,
+      "defaultMuzzle": [
+        0,
+        0.025,
+        -0.36
+      ],
+      "defaultEject": [
+        0.022,
+        0.032,
+        -0.07
+      ],
+      "fp": {
+        "pos": [
+          -0.03,
+          0.02,
+          -0.06
+        ],
+        "rot": [
+          0.02,
+          0.06,
+          0
+        ],
+        "scale": 1.04
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.022,
+          -0.035
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.02
+      }
+    },
+    "p228": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.82,
+      "defaultMuzzle": [
+        0,
+        0.025,
+        -0.2
+      ],
+      "defaultEject": [
+        0.022,
+        0.032,
+        -0.07
+      ],
+      "fp": {
+        "pos": [
+          -0.03,
+          0.02,
+          -0.06
+        ],
+        "rot": [
+          0.02,
+          0.06,
+          0
+        ],
+        "scale": 1.1
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.022,
+          -0.035
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.08
+      }
+    },
+    "deagle": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.32,
+      "defaultMuzzle": [
+        0,
+        0.032,
+        -0.26
+      ],
+      "defaultEject": [
+        0.024,
+        0.038,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          -0.03,
+          0.022,
+          -0.05
+        ],
+        "rot": [
+          0.02,
+          0.06,
+          0
+        ],
+        "scale": 1.08
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.024,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.04
+      }
+    },
+    "elite": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.84,
+      "defaultMuzzle": [
+        0.07,
+        0.024,
+        -0.24
+      ],
+      "defaultEject": [
+        0.092,
+        0.032,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          0.04,
+          0.018,
+          -0.07
+        ],
+        "rot": [
+          0.02,
+          0.04,
+          0
+        ],
+        "scale": 1.06
+      },
+      "fpLeft": {
+        "pos": [
+          -0.3,
+          0.018,
+          -0.07
+        ],
+        "rot": [
+          0.02,
+          -0.04,
+          0
+        ],
+        "scale": 1.06
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.022,
+          -0.035
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.04
+      }
+    },
+    "fiveseven": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.84,
+      "defaultMuzzle": [
+        0,
+        0.025,
+        -0.22
+      ],
+      "defaultEject": [
+        0.022,
+        0.032,
+        -0.07
+      ],
+      "fp": {
+        "pos": [
+          -0.03,
+          0.02,
+          -0.06
+        ],
+        "rot": [
+          0.02,
+          0.06,
+          0
+        ],
+        "scale": 1.08
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.022,
+          -0.035
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.06
+      }
+    },
+    "m3": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.48,
+      "defaultMuzzle": [
+        0,
+        0.022,
+        -0.72
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.04
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.94
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "xm1014": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.42,
+      "defaultMuzzle": [
+        0,
+        0.022,
+        -0.7
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.04
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.94
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "mac10": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.92,
+      "defaultMuzzle": [
+        0,
+        0.02,
+        -0.32
+      ],
+      "defaultEject": [
+        0.026,
+        0.028,
+        -0.06
+      ],
+      "fp": {
+        "pos": [
+          -0.02,
+          0.022,
+          -0.04
+        ],
+        "rot": [
+          0.02,
+          0.05,
+          0
+        ],
+        "scale": 1.05
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.02,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.02
+      }
+    },
+    "tmp": {
+      "twoHanded": true,
+      "isSilenced": true,
+      "hasSideVents": false,
+      "flashScale": 0.36,
+      "defaultMuzzle": [
+        0,
+        0.022,
+        -0.4
+      ],
+      "defaultEject": [
+        0.026,
+        0.028,
+        -0.06
+      ],
+      "fp": {
+        "pos": [
+          -0.02,
+          0.022,
+          -0.04
+        ],
+        "rot": [
+          0.02,
+          0.05,
+          0
+        ],
+        "scale": 1.02
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.02,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "mp5": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.95,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.52
+      ],
+      "defaultEject": [
+        0.032,
+        0.028,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.02
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.96
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.015,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.98
+      }
+    },
+    "ump45": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 1.02,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.5
+      ],
+      "defaultEject": [
+        0.032,
+        0.028,
+        -0.08
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.02
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.96
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.015,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.98
+      }
+    },
+    "p90": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0.94,
+      "defaultMuzzle": [
+        0,
+        0.02,
+        -0.36
+      ],
+      "defaultEject": [
+        0.03,
+        0.01,
+        -0.04
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.02,
+          -0.03
+        ],
+        "rot": [
+          0.01,
+          0.05,
+          0
+        ],
+        "scale": 1
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.015,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "galil": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.12,
+      "defaultMuzzle": [
+        0,
+        0.025,
+        -0.68
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.05
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.94
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "famas": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 1.08,
+      "defaultMuzzle": [
+        0,
+        0.02,
+        -0.54
+      ],
+      "defaultEject": [
+        0.034,
+        0.026,
+        0.02
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.02,
+          0.02
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.96
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "ak47": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.18,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.68
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.026,
+          0.05
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.95
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "m4a1s": {
+      "twoHanded": true,
+      "isSilenced": true,
+      "hasSideVents": false,
+      "flashScale": 0.42,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.74
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.024,
+          0.05
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.94
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.95
+      }
+    },
+    "sg552": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 1.12,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.62
+      ],
+      "defaultEject": [
+        0.036,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.022,
+          0.04
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.94
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "aug": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 1.12,
+      "defaultMuzzle": [
+        0,
+        0.022,
+        -0.56
+      ],
+      "defaultEject": [
+        0.034,
+        0.026,
+        0.04
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.018,
+          0.02
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.96
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.96
+      }
+    },
+    "ssg08": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.28,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.78
+      ],
+      "defaultEject": [
+        0.038,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.022,
+          0.06
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.9
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.94
+      }
+    },
+    "awp": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.52,
+      "defaultMuzzle": [
+        0,
+        0.026,
+        -0.88
+      ],
+      "defaultEject": [
+        0.042,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.02,
+          0.07
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.88
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.94
+      }
+    },
+    "sg550": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.24,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.82
+      ],
+      "defaultEject": [
+        0.038,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.022,
+          0.06
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.9
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.94
+      }
+    },
+    "g3sg1": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.28,
+      "defaultMuzzle": [
+        0,
+        0.024,
+        -0.82
+      ],
+      "defaultEject": [
+        0.038,
+        0.028,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          -0.01,
+          0.022,
+          0.06
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.9
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.94
+      }
+    },
+    "m249": {
+      "twoHanded": true,
+      "isSilenced": false,
+      "hasSideVents": true,
+      "flashScale": 1.42,
+      "defaultMuzzle": [
+        0,
+        0.028,
+        -0.76
+      ],
+      "defaultEject": [
+        0.048,
+        0.032,
+        -0.09
+      ],
+      "fp": {
+        "pos": [
+          0.01,
+          0.016,
+          0.06
+        ],
+        "rot": [
+          0.01,
+          0.045,
+          0
+        ],
+        "scale": 0.86
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.92
+      }
+    },
+    "knife": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.26
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          0,
+          0.03,
+          -0.08
+        ],
+        "rot": [
+          0.24,
+          0.22,
+          -0.18
+        ],
+        "scale": 1.22
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.01,
+          -0.05
+        ],
+        "rot": [
+          0.15,
+          0,
+          0
+        ],
+        "scale": 1.15
+      }
+    },
+    "shield": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.32
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          -0.34,
+          -0.16,
+          -0.26
+        ],
+        "rot": [
+          0,
+          0.26,
+          0
+        ],
+        "scale": 0.62
+      },
+      "tp": {
+        "pos": [
+          0.06,
+          0.04,
+          -0.22
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.95
+      }
+    },
+    "he": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.18
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          -0.02,
+          0.025,
+          -0.1
+        ],
+        "rot": [
+          0.12,
+          -0.35,
+          0.06
+        ],
+        "scale": 1.22
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.02,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.18
+      }
+    },
+    "flash": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.18
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          -0.02,
+          0.025,
+          -0.1
+        ],
+        "rot": [
+          0.12,
+          -0.35,
+          0.06
+        ],
+        "scale": 1.18
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.02,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.12
+      }
+    },
+    "smoke": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.18
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          -0.02,
+          0.025,
+          -0.1
+        ],
+        "rot": [
+          0.12,
+          -0.35,
+          0.06
+        ],
+        "scale": 1.18
+      },
+      "tp": {
+        "pos": [
+          0,
+          -0.02,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1.12
+      }
+    },
+    "c4": {
+      "twoHanded": false,
+      "isSilenced": false,
+      "hasSideVents": false,
+      "flashScale": 0,
+      "defaultMuzzle": [
+        0,
+        0,
+        -0.22
+      ],
+      "defaultEject": [
+        0,
+        0,
+        0
+      ],
+      "fp": {
+        "pos": [
+          -0.05,
+          0.01,
+          -0.12
+        ],
+        "rot": [
+          0.48,
+          0.06,
+          0
+        ],
+        "scale": 1.05
+      },
+      "tp": {
+        "pos": [
+          0,
+          0,
+          -0.04
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    }
+  },
   "weapons": {
     "knife": {
       "id": "knife",
@@ -473,6 +1748,48 @@
           -0.005,
           -0.045
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0,
+        "defaultMuzzle": [
+          0,
+          0,
+          -0.26
+        ],
+        "defaultEject": [
+          0,
+          0,
+          0
+        ],
+        "fp": {
+          "pos": [
+            0,
+            0.03,
+            -0.08
+          ],
+          "rot": [
+            0.24,
+            0.22,
+            -0.18
+          ],
+          "scale": 1.22
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.05
+          ],
+          "rot": [
+            0.15,
+            0,
+            0
+          ],
+          "scale": 1.15
+        }
       }
     },
     "shield": {
@@ -516,6 +1833,48 @@
           0.18,
           -0.11
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0,
+        "defaultMuzzle": [
+          0,
+          0,
+          -0.32
+        ],
+        "defaultEject": [
+          0,
+          0,
+          0
+        ],
+        "fp": {
+          "pos": [
+            -0.34,
+            -0.16,
+            -0.26
+          ],
+          "rot": [
+            0,
+            0.26,
+            0
+          ],
+          "scale": 0.62
+        },
+        "tp": {
+          "pos": [
+            0.06,
+            0.04,
+            -0.22
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.95
+        }
       }
     },
     "glock": {
@@ -579,6 +1938,48 @@
           -0.01,
           -0.135
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.82,
+        "defaultMuzzle": [
+          0,
+          0.025,
+          -0.22
+        ],
+        "defaultEject": [
+          0.022,
+          0.032,
+          -0.07
+        ],
+        "fp": {
+          "pos": [
+            -0.03,
+            0.02,
+            -0.06
+          ],
+          "rot": [
+            0.02,
+            0.06,
+            0
+          ],
+          "scale": 1.08
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.022,
+            -0.035
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.05
+        }
       }
     },
     "usps": {
@@ -643,6 +2044,48 @@
           -0.01,
           -0.14
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": true,
+        "hasSideVents": false,
+        "flashScale": 0.38,
+        "defaultMuzzle": [
+          0,
+          0.025,
+          -0.36
+        ],
+        "defaultEject": [
+          0.022,
+          0.032,
+          -0.07
+        ],
+        "fp": {
+          "pos": [
+            -0.03,
+            0.02,
+            -0.06
+          ],
+          "rot": [
+            0.02,
+            0.06,
+            0
+          ],
+          "scale": 1.04
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.022,
+            -0.035
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.02
+        }
       }
     },
     "p228": {
@@ -706,6 +2149,48 @@
           -0.009,
           -0.12
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.82,
+        "defaultMuzzle": [
+          0,
+          0.025,
+          -0.2
+        ],
+        "defaultEject": [
+          0.022,
+          0.032,
+          -0.07
+        ],
+        "fp": {
+          "pos": [
+            -0.03,
+            0.02,
+            -0.06
+          ],
+          "rot": [
+            0.02,
+            0.06,
+            0
+          ],
+          "scale": 1.1
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.022,
+            -0.035
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.08
+        }
       }
     },
     "deagle": {
@@ -769,6 +2254,48 @@
           -0.012,
           -0.185
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.32,
+        "defaultMuzzle": [
+          0,
+          0.032,
+          -0.26
+        ],
+        "defaultEject": [
+          0.024,
+          0.038,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            -0.03,
+            0.022,
+            -0.05
+          ],
+          "rot": [
+            0.02,
+            0.06,
+            0
+          ],
+          "scale": 1.08
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.024,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.04
+        }
       }
     },
     "elite": {
@@ -833,6 +2360,61 @@
           -0.01,
           -0.145
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.84,
+        "defaultMuzzle": [
+          0.07,
+          0.024,
+          -0.24
+        ],
+        "defaultEject": [
+          0.092,
+          0.032,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            0.04,
+            0.018,
+            -0.07
+          ],
+          "rot": [
+            0.02,
+            0.04,
+            0
+          ],
+          "scale": 1.06
+        },
+        "fpLeft": {
+          "pos": [
+            -0.3,
+            0.018,
+            -0.07
+          ],
+          "rot": [
+            0.02,
+            -0.04,
+            0
+          ],
+          "scale": 1.06
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.022,
+            -0.035
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.04
+        }
       }
     },
     "fiveseven": {
@@ -896,6 +2478,48 @@
           -0.01,
           -0.14
         ]
+      },
+      "render": {
+        "twoHanded": false,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.84,
+        "defaultMuzzle": [
+          0,
+          0.025,
+          -0.22
+        ],
+        "defaultEject": [
+          0.022,
+          0.032,
+          -0.07
+        ],
+        "fp": {
+          "pos": [
+            -0.03,
+            0.02,
+            -0.06
+          ],
+          "rot": [
+            0.02,
+            0.06,
+            0
+          ],
+          "scale": 1.08
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.022,
+            -0.035
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.06
+        }
       }
     },
     "m3": {
@@ -966,6 +2590,48 @@
           -0.012,
           0.065
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.48,
+        "defaultMuzzle": [
+          0,
+          0.022,
+          -0.72
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.04
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.94
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "xm1014": {
@@ -1036,6 +2702,48 @@
           -0.008,
           0.065
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.42,
+        "defaultMuzzle": [
+          0,
+          0.022,
+          -0.7
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.04
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.94
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "mac10": {
@@ -1104,6 +2812,48 @@
           0.01,
           0.045
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.92,
+        "defaultMuzzle": [
+          0,
+          0.02,
+          -0.32
+        ],
+        "defaultEject": [
+          0.026,
+          0.028,
+          -0.06
+        ],
+        "fp": {
+          "pos": [
+            -0.02,
+            0.022,
+            -0.04
+          ],
+          "rot": [
+            0.02,
+            0.05,
+            0
+          ],
+          "scale": 1.05
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.02,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.02
+        }
       }
     },
     "tmp": {
@@ -1168,6 +2918,48 @@
           -0.024,
           -0.18
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": true,
+        "hasSideVents": false,
+        "flashScale": 0.36,
+        "defaultMuzzle": [
+          0,
+          0.022,
+          -0.4
+        ],
+        "defaultEject": [
+          0.026,
+          0.028,
+          -0.06
+        ],
+        "fp": {
+          "pos": [
+            -0.02,
+            0.022,
+            -0.04
+          ],
+          "rot": [
+            0.02,
+            0.05,
+            0
+          ],
+          "scale": 1.02
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.02,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        }
       }
     },
     "mp5": {
@@ -1236,6 +3028,48 @@
           0.004,
           0.065
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.95,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.52
+        ],
+        "defaultEject": [
+          0.032,
+          0.028,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.02
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.96
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.015,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.98
+        }
       }
     },
     "ump45": {
@@ -1304,6 +3138,48 @@
           0.004,
           0.065
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 1.02,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.5
+        ],
+        "defaultEject": [
+          0.032,
+          0.028,
+          -0.08
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.02
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.96
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.015,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.98
+        }
       }
     },
     "p90": {
@@ -1367,6 +3243,48 @@
           -0.05,
           -0.23
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 0.94,
+        "defaultMuzzle": [
+          0,
+          0.02,
+          -0.36
+        ],
+        "defaultEject": [
+          0.03,
+          0.01,
+          -0.04
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.02,
+            -0.03
+          ],
+          "rot": [
+            0.01,
+            0.05,
+            0
+          ],
+          "scale": 1
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.015,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        }
       }
     },
     "mp9": {
@@ -1393,7 +3311,8 @@
       "recoilYaw": 0.013,
       "automatic": true,
       "glb": "res://assets/arsenal/glb/mp9.glb",
-      "sockets": null
+      "sockets": null,
+      "render": null
     },
     "galil": {
       "id": "galil",
@@ -1461,6 +3380,48 @@
           -0.008,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.12,
+        "defaultMuzzle": [
+          0,
+          0.025,
+          -0.68
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.05
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.94
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "famas": {
@@ -1524,6 +3485,48 @@
           -0.036,
           -0.295
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 1.08,
+        "defaultMuzzle": [
+          0,
+          0.02,
+          -0.54
+        ],
+        "defaultEject": [
+          0.034,
+          0.026,
+          0.02
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.02,
+            0.02
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.96
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "ak47": {
@@ -1592,6 +3595,48 @@
           -0.014,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.18,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.68
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.026,
+            0.05
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.95
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "m4a1s": {
@@ -1661,6 +3706,48 @@
           -0.004,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": true,
+        "hasSideVents": false,
+        "flashScale": 0.42,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.74
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.024,
+            0.05
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.94
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.95
+        }
       }
     },
     "ssg08": {
@@ -1733,6 +3820,48 @@
           -0.012,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.28,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.78
+        ],
+        "defaultEject": [
+          0.038,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.022,
+            0.06
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.9
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.94
+        }
       }
     },
     "sg552": {
@@ -1806,6 +3935,48 @@
           -0.008,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 1.12,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.62
+        ],
+        "defaultEject": [
+          0.036,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.022,
+            0.04
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.94
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "aug": {
@@ -1874,6 +4045,48 @@
           -0.034,
           -0.255
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": false,
+        "flashScale": 1.12,
+        "defaultMuzzle": [
+          0,
+          0.022,
+          -0.56
+        ],
+        "defaultEject": [
+          0.034,
+          0.026,
+          0.04
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.018,
+            0.02
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.96
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.96
+        }
       }
     },
     "sg550": {
@@ -1946,6 +4159,48 @@
           -0.008,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.24,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.82
+        ],
+        "defaultEject": [
+          0.038,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.022,
+            0.06
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.9
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.94
+        }
       }
     },
     "awp": {
@@ -2018,6 +4273,48 @@
           -0.012,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.52,
+        "defaultMuzzle": [
+          0,
+          0.026,
+          -0.88
+        ],
+        "defaultEject": [
+          0.042,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.02,
+            0.07
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.88
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.94
+        }
       }
     },
     "g3sg1": {
@@ -2090,6 +4387,48 @@
           -0.008,
           0.075
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.28,
+        "defaultMuzzle": [
+          0,
+          0.024,
+          -0.82
+        ],
+        "defaultEject": [
+          0.038,
+          0.028,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            -0.01,
+            0.022,
+            0.06
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.9
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.94
+        }
       }
     },
     "m249": {
@@ -2158,6 +4497,48 @@
           -0.01,
           0.095
         ]
+      },
+      "render": {
+        "twoHanded": true,
+        "isSilenced": false,
+        "hasSideVents": true,
+        "flashScale": 1.42,
+        "defaultMuzzle": [
+          0,
+          0.028,
+          -0.76
+        ],
+        "defaultEject": [
+          0.048,
+          0.032,
+          -0.09
+        ],
+        "fp": {
+          "pos": [
+            0.01,
+            0.016,
+            0.06
+          ],
+          "rot": [
+            0.01,
+            0.045,
+            0
+          ],
+          "scale": 0.86
+        },
+        "tp": {
+          "pos": [
+            0,
+            -0.01,
+            -0.04
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.92
+        }
       }
     }
   }
