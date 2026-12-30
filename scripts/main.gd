@@ -197,7 +197,7 @@ func _update_bomb_logic(delta: float) -> void:
 			world_c4_mesh.visible = false
 			hud.bomb_planted = false
 			AudioManager.play_explosion("c4", bomb_pos)
-			world.apply_explosion_to_glass(bomb_pos, 28.0, 400.0)
+			world.apply_explosion_to_glass(bomb_pos, "c4", fx_manager)
 			_end_round("T", "Взрыв C4! Террористы победили!")
 
 
@@ -271,6 +271,7 @@ func start_new_round() -> void:
 	hud.bomb_planted = false
 	hud.set_action_progress(false)
 	world.reset_round_glass()
+	world.reset_round_doors()
 	fx_manager.clear_round_fx()
 
 	var t_site: String = "A" if randf() < 0.5 else "B"
@@ -365,7 +366,7 @@ func _build_main_menu() -> void:
 	card.add_child(vb)
 
 	var h1 := Label.new()
-	h1.text = "COUNTER-STRIKE DUST 2 · NATIVE v1.2 (VULKAN)"
+	h1.text = "COUNTER-STRIKE DUST 2 · NATIVE v1.3 (VULKAN)"
 	h1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h1.add_theme_font_size_override("font_size", 22)
 	h1.modulate = Color(1.0, 0.85, 0.36)

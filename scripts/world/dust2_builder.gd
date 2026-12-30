@@ -15,6 +15,7 @@ var radar_walls: Array = []
 var waypoints: Array = []
 var bot_difficulties: Array = []
 var glass_panes: Array[ShatterGlassPane] = []
+var doors: Array[AutoSlidingDoor] = []
 
 var world_env: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
@@ -47,7 +48,7 @@ func build_from_json(json_path: String = "res://data/dust2_map.json") -> void:
 	_build_solids_batched(parsed.get("solids", []), mats)
 	_build_ramps(parsed.get("ramps", []), mats)
 	_build_glass_panes(parsed.get("glass_panes", []), mats["glass"])
-	_build_doors(parsed.get("doors", []), mats["door"], mats["neonCyan"])
+	_build_doors(parsed.get("doors", []), mats)
 	_build_cyber_cars(parsed.get("cyber_cars", []), mats)
 	_build_murals(parsed.get("murals", []))
 	_build_floor_decals(parsed.get("floor_decals", []))
@@ -431,8 +432,11 @@ func _build_glass_panes(panes: Array, shared_mat: Material) -> void:
 		var plane_c: float = float(g["plane_coord"])
 
 		var pane := ShatterGlassPane.new()
-		pane.name = str(g.get("id", "glass"))
-		pane.setup(axis, span_u, span_v, float(g.get("max_hp", 130.0)), shared_mat)
+		var gid: String = str(g.get("id", "glass"))
+		var gtag: String = str(g.get("tag", "glass_wall"))
+		var gfacing: int = int(g.get("facing", 1))
+		pane.name = gid
+		pane.setup(axis, span_u, span_v, float(g.get("max_hp", 130.0)), shared_mat, gid, gtag, gfacing)
 		if axis == "z":
 			pane.position = Vector3(cu, cv, plane_c)
 		elif axis == "x":
@@ -445,18 +449,32 @@ func _build_glass_panes(panes: Array, shared_mat: Material) -> void:
 		glass_panes.append(pane)
 
 
-func _build_doors(doors: Array, door_mat: Material, trim_mat: Material) -> void:
+func _build_doors(door_list: Array, mats: Dictionary) -> void:
 	var holder := Node3D.new()
 	holder.name = "AutomaticDoors"
 	add_child(holder)
+	var holo_tex := _load_tex("holo_curtain.png")
 
-	for d in doors:
+	for d in door_list:
 		var door := AutoSlidingDoor.new()
-		door.setup(float(d.get("span", 3.6)), float(d.get("height", 3.4)), door_mat, trim_mat)
-		door.position = Vector3(float(d["cx"]), float(d["floor_y"]), float(d["cz"]))
-		if str(d.get("axis", "z")) == "x":
-			door.rotation.y = PI * 0.5
+		var did: String = str(d.get("id", "door"))
+		var fy: float = float(d.get("floor_y", 0.0))
+		door.name = did
+		door.position = Vector3(float(d["cx"]), fy, float(d["cz"]))
+		door.rotation.y = float(d.get("rot_y", 0.0))
+		door.setup(
+			did,
+			float(d.get("opening_width", 6.0)),
+			float(d.get("opening_height", 3.45)),
+			float(d.get("wall_depth", 1.4)),
+			fy,
+			mats["door"],
+			mats["doorFrame"],
+			mats["doorDarkTrim"],
+			holo_tex
+		)
 		holder.add_child(door)
+		doors.append(door)
 
 
 func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
@@ -856,14 +874,47 @@ func reset_round_glass() -> void:
 		pane.reset_pane(_shared_glass_mat)
 
 
-func apply_explosion_to_glass(origin: Vector3, radius: float, peak_dmg: float) -> void:
+func reset_round_doors() -> void:
+	for door in doors:
+		door.reset_door()
+
+
+func apply_explosion_to_glass(origin: Vector3, blast_type: String = "he", fx_manager: CombatFxManager = null) -> void:
+	var is_c4: bool = (blast_type == "c4")
+	var blast_radius: float = 22.0 if is_c4 else 10.5
+	var max_dmg: float = 320.0 if is_c4 else 132.0
+	var falloff_exp: float = 1.25 if is_c4 else 1.42
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+
 	for pane in glass_panes:
-		if pane.is_broken:
+		if pane.fully_destroyed:
 			continue
-		var d: float = pane.global_position.distance_to(origin)
-		if d < radius:
-			var dmg: float = peak_dmg * (1.0 - d / radius)
-			pane.apply_bullet_damage(pane.global_position, dmg)
+		# Closest point on this glass pane to blast origin
+		var local_orig: Vector3 = pane.to_local(origin)
+		var clamped_local := Vector3(
+			clampf(local_orig.x, -pane.span_u * 0.5, pane.span_u * 0.5),
+			clampf(local_orig.y, -pane.span_v * 0.5, pane.span_v * 0.5),
+			0.0
+		)
+		var closest_world: Vector3 = pane.to_global(clamped_local)
+		var dist: float = origin.distance_to(closest_world)
+		if dist >= blast_radius:
+			continue
+
+		var dmg: float = max_dmg * pow(1.0 - dist / blast_radius, falloff_exp)
+		# Concrete wall occlusion check dampens blast overpressure to 25%
+		if space != null and dist > 0.8:
+			var q := PhysicsRayQueryParameters3D.create(origin, closest_world)
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and hit["collider"] != pane and not (hit["collider"] is ShatterGlassPane):
+				dmg *= 0.25
+
+		if dmg < 16.0:
+			continue
+		var res := pane.apply_bullet_damage(closest_world, dmg, true)
+		if fx_manager != null and int(res.get("shard_count", 0)) > 0:
+			var blast_n := (closest_world - origin).normalized()
+			fx_manager.spawn_glass_shards(closest_world, blast_n, int(res["shard_count"]), bool(res["shattered"]) or bool(res["fully_destroyed"]))
 
 
 static func get_callout(pos: Vector3) -> String:

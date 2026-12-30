@@ -89,7 +89,7 @@ func _run_checks() -> void:
 	add_child(main_inst)
 	await get_tree().process_frame
 
-	# 4. Verify world built cleanly
+	# 4. Verify world built cleanly (doors, waypoints, glass panes)
 	var world: Dust2World = main_inst.world
 	if world == null or world.glass_panes.size() < 150:
 		_fail("Dust2World failed to build glass panes")
@@ -97,17 +97,32 @@ func _run_checks() -> void:
 	if world.waypoints.size() != 34:
 		_fail("Expected 34 Dust2 waypoints, got %d" % world.waypoints.size())
 		return
-
-	# 5. Test single-sheet glass localized damage & shattering
-	var pane: ShatterGlassPane = world.glass_panes[0]
-	var hp_before: float = pane.hp
-	pane.apply_bullet_damage(pane.global_position, 35.0)
-	if not (pane.hp < hp_before and not pane.is_broken):
-		_fail("Glass crack test failed")
+	if world.doors.size() != 3:
+		_fail("Expected 3 Dust2 futuristic doors, got %d" % world.doors.size())
 		return
-	pane.apply_bullet_damage(pane.global_position, 300.0)
-	if not pane.is_broken:
-		_fail("Glass shatter test failed")
+	var b_door_ok: bool = false
+	for d in world.doors:
+		if d.opening_width < 5.5:
+			_fail("Door %s opening_width too narrow: %.2f" % [d.door_id, d.opening_width])
+			return
+		if d.door_id == "b_doors" and absf(d.rotation.y - PI * 0.5) < 0.05:
+			b_door_ok = true
+	if not b_door_ok:
+		_fail("b_doors missing or wrong rot_y orientation!")
+		return
+
+	# 5. Test single-sheet glass localized cracking, jagged polygonal hole punching & point-in-hole physics!
+	var pane: ShatterGlassPane = world.glass_panes[0]
+	var r1: Dictionary = pane.apply_bullet_damage(pane.global_position, 32.0, false)
+	if bool(r1.get("shattered", true)) or pane.holes.size() != 0:
+		_fail("First light hit should crack glass without punching hole yet")
+		return
+	var r2: Dictionary = pane.apply_bullet_damage(pane.global_position, 85.0, false)
+	if not bool(r2.get("shattered", false)) or pane.holes.is_empty():
+		_fail("Heavy hit should punch a localized jagged polygonal hole")
+		return
+	if not pane.is_point_in_hole(pane.global_position):
+		_fail("is_point_in_hole failed at punched hole center")
 		return
 
 	# 6. Start a live match with bots & verify Mixamo animations + full Buy Menu + shop

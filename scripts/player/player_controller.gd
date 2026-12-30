@@ -553,42 +553,67 @@ func fire_weapon() -> void:
 		var ry: float = spray.y + randf_range(-total_spread, total_spread)
 		var dir: Vector3 = (fwd + camera.global_transform.basis.x * rx + camera.global_transform.basis.y * ry).normalized()
 
-		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * max_range)
-		query.exclude = [get_rid()]
-		var hit := space.intersect_ray(query)
-		if hit.is_empty():
-			if fx_manager and active_weapon != "knife":
-				fx_manager.spawn_tracer(muzzle_world, origin + dir * 75.0)
-			continue
+		var exclude_rids: Array[RID] = [get_rid()]
+		var dmg_mul: float = 1.0
+		var final_end: Vector3 = origin + dir * 75.0
+		var ray_from: Vector3 = origin
 
-		var hit_pos: Vector3 = hit["position"]
-		var hit_norm: Vector3 = hit["normal"]
-		var collider = hit["collider"]
+		for step in 5:
+			var query := PhysicsRayQueryParameters3D.create(ray_from, origin + dir * max_range)
+			query.exclude = exclude_rids
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				break
+
+			var hit_pos: Vector3 = hit["position"]
+			var hit_norm: Vector3 = hit["normal"]
+			var collider = hit["collider"]
+			final_end = hit_pos
+
+			if collider is ShatterGlassPane:
+				var pane: ShatterGlassPane = collider as ShatterGlassPane
+				exclude_rids.append(pane.get_rid())
+				# Bullet passes STRAIGHT THROUGH already-punched jagged holes with 0 damage loss!
+				if pane.is_point_in_hole(hit_pos):
+					ray_from = hit_pos + dir * 0.04
+					continue
+				# Exact web kinetic glass damage formula (computeBulletGlassDamage)
+				var dist_g: float = origin.distance_to(hit_pos)
+				var base_d: float = float(wep.get("damage", 30.0))
+				var pen_g: float = float(wep.get("armorPen", 0.72))
+				var range_mod: float = float(wep.get("falloffRate", 0.98))
+				var gdmg: float = maxf(8.0, base_d * (0.58 + 0.48 * pen_g) * pow(range_mod, dist_g / 14.0))
+				var gres: Dictionary = pane.apply_bullet_damage(hit_pos, gdmg, false)
+				if fx_manager:
+					fx_manager.spawn_glass_shards(hit_pos, hit_norm, int(gres.get("shard_count", 6)), bool(gres.get("shattered", false)) or bool(gres.get("fully_destroyed", false)))
+				# If bullet punched a fresh hole or broke glass, penetrate through with 0.85x remaining kinetic energy!
+				if bool(gres.get("shattered", false)) or bool(gres.get("fully_destroyed", false)) or gdmg >= 34.0:
+					dmg_mul *= 0.85
+					ray_from = hit_pos + dir * 0.04
+					continue
+				break
+			elif collider is BotController:
+				if collider.team != team and collider.alive:
+					var rel_y: float = hit_pos.y - collider.global_position.y
+					var zone: String = "head" if rel_y >= (1.02 if collider.is_crouching else 1.42) else ("legs" if rel_y < 0.72 else ("stomach" if rel_y < 1.10 else "chest"))
+					var dist: float = origin.distance_to(hit_pos)
+					var res := WeaponCatalog.compute_damage(wep, zone, collider.armor, collider.has_helmet, dist)
+					var is_hs: bool = (zone == "head")
+					hit_confirmed.emit(is_hs)
+					AudioManager.play_hit_marker(is_hs)
+					var killed: bool = collider.take_damage(float(res["health_damage"]) * dmg_mul, int(res["armor_damage"]), GameConfig.player_name)
+					if killed:
+						kills += 1
+						money = mini(16000, money + int(wep.get("killReward", 300)))
+						killed_enemy.emit(collider.bot_name, str(wep.get("name", active_weapon)), is_hs)
+				break
+			else:
+				if fx_manager and active_weapon != "knife":
+					fx_manager.spawn_impact(hit_pos, hit_norm, false)
+				break
+
 		if fx_manager and active_weapon != "knife":
-			fx_manager.spawn_tracer(muzzle_world, hit_pos)
-
-		if collider is ShatterGlassPane:
-			var gdmg: float = float(wep.get("damage", 32.0)) * 1.15
-			collider.apply_bullet_damage(hit_pos, gdmg)
-			if fx_manager:
-				fx_manager.spawn_impact(hit_pos, hit_norm, true)
-		elif collider is BotController:
-			if collider.team != team and collider.alive:
-				var rel_y: float = hit_pos.y - collider.global_position.y
-				var zone: String = "head" if rel_y >= (1.02 if collider.is_crouching else 1.42) else ("legs" if rel_y < 0.72 else ("stomach" if rel_y < 1.10 else "chest"))
-				var dist: float = origin.distance_to(hit_pos)
-				var res := WeaponCatalog.compute_damage(wep, zone, collider.armor, collider.has_helmet, dist)
-				var is_hs: bool = (zone == "head")
-				hit_confirmed.emit(is_hs)
-				AudioManager.play_hit_marker(is_hs)
-				var killed: bool = collider.take_damage(float(res["health_damage"]), int(res["armor_damage"]), GameConfig.player_name)
-				if killed:
-					kills += 1
-					money = mini(16000, money + int(wep.get("killReward", 300)))
-					killed_enemy.emit(collider.bot_name, str(wep.get("name", active_weapon)), is_hs)
-		else:
-			if fx_manager and active_weapon != "knife":
-				fx_manager.spawn_impact(hit_pos, hit_norm, false)
+			fx_manager.spawn_tracer(muzzle_world, final_end)
 
 
 func _throw_active_grenade() -> void:
@@ -619,9 +644,9 @@ func _on_grenade_detonate(kind: String, pos: Vector3, _owner_team: String) -> vo
 		if global_position.distance_to(pos) < 26.0:
 			flashed_feedback.emit(2.2)
 		return
-	# HE Grenade blast damage to combatants & shatterable glass!
+	# HE Grenade blast damage to combatants & shatterable glass (exact web overpressure model!)
 	if world_ref:
-		world_ref.apply_explosion_to_glass(pos, 11.5, 190.0)
+		world_ref.apply_explosion_to_glass(pos, "he", fx_manager)
 	for node in get_tree().get_nodes_in_group("combatants"):
 		if not (node is Node3D) or not bool(node.get("alive")): continue
 		var d: float = node.global_position.distance_to(pos)

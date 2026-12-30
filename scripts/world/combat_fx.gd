@@ -17,6 +17,7 @@ var _smoke_mat: StandardMaterial3D = null
 var _tracer_mesh: BoxMesh = null
 var _decal_mesh: QuadMesh = null
 var _spark_mesh: BoxMesh = null
+var _shard_mesh: PrismMesh = null
 
 
 func _ready() -> void:
@@ -40,8 +41,10 @@ func _ready() -> void:
 
 	_shard_mat = StandardMaterial3D.new()
 	_shard_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_shard_mat.albedo_color = Color(0.76, 0.90, 1.0, 0.65)
-	_shard_mat.roughness = 0.1
+	_shard_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shard_mat.albedo_color = Color(0.76, 0.93, 1.0, 0.78)
+	_shard_mat.roughness = 0.08
+	_shard_mat.metallic = 0.25
 
 	_smoke_mat = StandardMaterial3D.new()
 	_smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -54,6 +57,8 @@ func _ready() -> void:
 	_decal_mesh.size = Vector2(0.09, 0.09)
 	_spark_mesh = BoxMesh.new()
 	_spark_mesh.size = Vector3(0.045, 0.045, 0.045)
+	_shard_mesh = PrismMesh.new()
+	_shard_mesh.size = Vector3(0.11, 0.14, 0.014)
 
 
 func spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
@@ -71,34 +76,60 @@ func spawn_tracer(from_pos: Vector3, to_pos: Vector3) -> void:
 	_tracers.append({"node": mi, "ttl": 0.055})
 
 
-func spawn_impact(pos: Vector3, normal: Vector3, is_glass: bool = false) -> void:
-	if not is_glass:
-		var dec := MeshInstance3D.new()
-		dec.mesh = _decal_mesh
-		dec.material_override = _decal_mat
-		dec.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(dec)
-		dec.global_position = pos + normal * 0.014
-		if absf(normal.dot(Vector3.UP)) > 0.98:
-			dec.rotation.x = -PI * 0.5 if normal.y > 0 else PI * 0.5
-		else:
-			dec.look_at(pos + normal * 2.0, Vector3.UP)
-		_decals.append(dec)
-		if _decals.size() > 64:
-			var old: Node = _decals.pop_front() as Node
-			if is_instance_valid(old):
-				old.queue_free()
+func spawn_glass_shards(pos: Vector3, normal: Vector3, count: int = 10, is_shatter: bool = false) -> void:
+	var cap: int = mini(count, 16 if GameConfig.is_mobile else 26)
+	var base_n: Vector3 = normal.normalized() if normal.length_squared() > 0.01 else Vector3(0.0, 0.0, 1.0)
+	for i in cap:
+		var sp := MeshInstance3D.new()
+		sp.mesh = _shard_mesh
+		sp.material_override = _shard_mat
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sp)
+		var sc: float = randf_range(0.55, 1.55 if is_shatter else 0.95)
+		sp.scale = Vector3(sc, sc * randf_range(0.7, 1.4), 1.0)
+		sp.global_position = pos + Vector3(randf_range(-0.18, 0.18), randf_range(-0.18, 0.18), randf_range(-0.18, 0.18))
+		sp.rotation = Vector3(randf_range(0.0, TAU), randf_range(0.0, TAU), randf_range(0.0, TAU))
+		var side_sign: float = -1.0 if randf() < 0.65 else 1.0
+		var burst: float = randf_range(2.2, 6.2) if is_shatter else randf_range(1.2, 3.6)
+		var vel := base_n * (side_sign * burst) + Vector3(randf_range(-2.6, 2.6), randf_range(0.6, 3.8), randf_range(-2.6, 2.6))
+		_sparks.append({
+			"node": sp,
+			"vel": vel,
+			"rot_vel": Vector3(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0), randf_range(-12.0, 12.0)),
+			"is_shard": true,
+			"ttl": randf_range(0.85, 1.65) if is_shatter else randf_range(0.45, 0.95)
+		})
 
-	var count: int = 8 if is_glass else 5
-	for i in count:
+
+func spawn_impact(pos: Vector3, normal: Vector3, is_glass: bool = false) -> void:
+	if is_glass:
+		spawn_glass_shards(pos, normal, 8, false)
+		return
+	var dec := MeshInstance3D.new()
+	dec.mesh = _decal_mesh
+	dec.material_override = _decal_mat
+	dec.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(dec)
+	dec.global_position = pos + normal * 0.014
+	if absf(normal.dot(Vector3.UP)) > 0.98:
+		dec.rotation.x = -PI * 0.5 if normal.y > 0 else PI * 0.5
+	else:
+		dec.look_at(pos + normal * 2.0, Vector3.UP)
+	_decals.append(dec)
+	if _decals.size() > 64:
+		var old: Node = _decals.pop_front() as Node
+		if is_instance_valid(old):
+			old.queue_free()
+
+	for i in 5:
 		var sp := MeshInstance3D.new()
 		sp.mesh = _spark_mesh
-		sp.material_override = _shard_mat if is_glass else _spark_mat
+		sp.material_override = _spark_mat
 		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sp)
 		sp.global_position = pos + normal * 0.04
 		var vel := (normal * randf_range(1.5, 4.2) + Vector3(randf_range(-2.4, 2.4), randf_range(0.8, 3.6), randf_range(-2.4, 2.4)))
-		_sparks.append({"node": sp, "vel": vel, "ttl": randf_range(0.28, 0.58)})
+		_sparks.append({"node": sp, "vel": vel, "is_shard": false, "ttl": randf_range(0.28, 0.58)})
 
 
 func spawn_grenade(kind: String, origin: Vector3, vel: Vector3, owner_team: String, on_detonate: Callable) -> void:
@@ -163,9 +194,22 @@ func _process(delta: float) -> void:
 			if is_instance_valid(s["node"]): s["node"].queue_free()
 			_sparks.remove_at(i)
 		else:
-			s["vel"].y -= 16.0 * delta
-			s["node"].global_position += s["vel"] * delta
-			s["node"].rotate_x(delta * 9.0)
+			var n3d: Node3D = s["node"] as Node3D
+			var vel: Vector3 = s["vel"]
+			vel.y -= 16.0 * delta
+			n3d.global_position += vel * delta
+			if bool(s.get("is_shard", false)):
+				var rv: Vector3 = s.get("rot_vel", Vector3(8.0, 6.0, 9.0))
+				n3d.rotation += rv * delta
+				if n3d.global_position.y < 0.05 and vel.y < 0.0:
+					n3d.global_position.y = 0.05
+					vel.y = -vel.y * 0.28
+					vel.x *= 0.65
+					vel.z *= 0.65
+					s["rot_vel"] = rv * 0.45
+			else:
+				n3d.rotate_x(delta * 9.0)
+			s["vel"] = vel
 
 	for i in range(_smokes.size() - 1, -1, -1):
 		var sm := _smokes[i]

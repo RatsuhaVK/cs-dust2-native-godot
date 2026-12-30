@@ -215,6 +215,10 @@ dust2ShimSrc = dust2ShimSrc.replace(
   'world.ramps.push({ minX, maxX, minZ, maxZ, yAtMin, yAtMax, axis });',
   'world.ramps.push({ minX, maxX, minZ, maxZ, yAtMin, yAtMax, axis, mat: mat?._matKey || \'tile\' });'
 );
+dust2ShimSrc = dust2ShimSrc.replace(
+  '      openingHeight,\n      clearWidth,',
+  '      openingHeight,\n      wallDepth,\n      clearWidth,'
+);
 fs.writeFileSync(path.join(tmpDir, 'map-dust2.js'), dust2ShimSrc);
 
 const THREE = await import(threeUrl);
@@ -249,6 +253,7 @@ const glassPanes = (world.glassElements || []).map((g) => ({
   id: g.id,
   tag: g.tag,
   axis: g.axis,
+  facing: g.facing ?? 1,
   plane_coord: Number(g.planeCoord.toFixed(3)),
   u_min: Number(g.uMin.toFixed(3)), u_max: Number(g.uMax.toFixed(3)),
   v_min: Number(g.vMin.toFixed(3)), v_max: Number(g.vMax.toFixed(3)),
@@ -256,12 +261,14 @@ const glassPanes = (world.glassElements || []).map((g) => ({
 }));
 
 const doors = (world.doors || []).map((d) => ({
+  id: d.id || 'door',
   cx: Number((d.cx ?? 0).toFixed(3)),
   cz: Number((d.cz ?? 0).toFixed(3)),
   floor_y: Number((d.floorY ?? 0).toFixed(3)),
-  axis: d.axis || 'z',
-  span: Number((d.span ?? d.openSpan ?? 3.6).toFixed(3)),
-  height: Number((d.clearHeight ?? 3.4).toFixed(3))
+  rot_y: Number((d.rotY ?? 0).toFixed(5)),
+  opening_width: Number((d.openingWidth ?? 6.0).toFixed(3)),
+  opening_height: Number((d.openingHeight ?? 3.45).toFixed(3)),
+  wall_depth: Number((d.wallDepth ?? 1.4).toFixed(3))
 }));
 
 const dust2Out = {

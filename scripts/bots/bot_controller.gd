@@ -310,10 +310,24 @@ func _find_visible_enemy() -> Node3D:
 		var target_pt: Vector3 = n3d.global_position + Vector3(0, 1.32, 0)
 		var d2: float = eye.distance_squared_to(target_pt)
 		if d2 < best_d2:
-			var query := PhysicsRayQueryParameters3D.create(eye, target_pt)
-			query.exclude = [get_rid()]
-			var hit := space.intersect_ray(query)
-			if not hit.is_empty() and hit["collider"] == n3d:
+			var excl: Array[RID] = [get_rid()]
+			var visible_ok: bool = false
+			var ray_start: Vector3 = eye
+			for _s in 3:
+				var query := PhysicsRayQueryParameters3D.create(ray_start, target_pt)
+				query.exclude = excl
+				var hit := space.intersect_ray(query)
+				if hit.is_empty():
+					break
+				if hit["collider"] == n3d:
+					visible_ok = true
+					break
+				if hit["collider"] is ShatterGlassPane:
+					excl.append((hit["collider"] as ShatterGlassPane).get_rid())
+					ray_start = hit["position"] + (target_pt - eye).normalized() * 0.04
+					continue
+				break
+			if visible_ok:
 				best_d2 = d2
 				best = n3d
 	return best
@@ -324,6 +338,17 @@ func _shoot_at(target: Node3D, diff: Dictionary) -> void:
 	AudioManager.play_weapon_fire(active_weapon, false, muzzle)
 	var spread: float = float(diff.get("aimSpread", 0.05))
 	var aim_pt := target.global_position + Vector3(randf_range(-spread, spread) * 6.0, 1.25 + randf_range(-spread, spread) * 4.0, randf_range(-spread, spread) * 6.0)
+	# If a glass pane sits between bot and target, crack/shatter it with 3D shards!
+	var space := get_world_3d().direct_space_state
+	var qg := PhysicsRayQueryParameters3D.create(muzzle, aim_pt)
+	qg.exclude = [get_rid()]
+	var gh := space.intersect_ray(qg)
+	if not gh.is_empty() and gh["collider"] is ShatterGlassPane:
+		var pane: ShatterGlassPane = gh["collider"] as ShatterGlassPane
+		if not pane.is_point_in_hole(gh["position"]):
+			var gres := pane.apply_bullet_damage(gh["position"], 28.0, false)
+			if fx_manager:
+				fx_manager.spawn_glass_shards(gh["position"], gh["normal"], int(gres.get("shard_count", 5)), bool(gres.get("shattered", false)))
 	if fx_manager:
 		fx_manager.spawn_tracer(muzzle, aim_pt)
 
