@@ -13,6 +13,8 @@ signal damaged_feedback(amount: int)
 signal flashed_feedback(duration: float)
 signal bomb_plant_requested()
 signal bomb_defuse_requested()
+signal shot_fired(weapon_id: String, origin: Vector3, muzzle_pos: Vector3, end_pos: Vector3, hit_peer_id: String, hit_zone: String, hit_dist: float)
+signal grenade_thrown_net(kind: String, origin: Vector3, vel: Vector3)
 
 var team: String = "CT"
 var alive: bool = true
@@ -558,6 +560,10 @@ func fire_weapon() -> void:
 		var final_end: Vector3 = origin + dir * 75.0
 		var ray_from: Vector3 = origin
 
+		var hit_peer_id: String = ""
+		var hit_zone: String = "chest"
+		var hit_dist: float = 0.0
+
 		for step in 5:
 			var query := PhysicsRayQueryParameters3D.create(ray_from, origin + dir * max_range)
 			query.exclude = exclude_rids
@@ -607,6 +613,17 @@ func fire_weapon() -> void:
 						money = mini(16000, money + int(wep.get("killReward", 300)))
 						killed_enemy.emit(collider.bot_name, str(wep.get("name", active_weapon)), is_hs)
 				break
+			elif collider is RemotePlayer:
+				var rp: RemotePlayer = collider as RemotePlayer
+				if rp.team != team and rp.alive:
+					var rel_y: float = hit_pos.y - rp.global_position.y
+					hit_zone = "head" if rel_y >= (1.02 if rp.is_crouching else 1.42) else ("legs" if rel_y < 0.72 else ("stomach" if rel_y < 1.10 else "chest"))
+					hit_dist = origin.distance_to(hit_pos)
+					hit_peer_id = rp.peer_id
+					var is_hs: bool = (hit_zone == "head")
+					hit_confirmed.emit(is_hs)
+					AudioManager.play_hit_marker(is_hs)
+				break
 			else:
 				if fx_manager and active_weapon != "knife":
 					fx_manager.spawn_impact(hit_pos, hit_norm, false)
@@ -614,6 +631,8 @@ func fire_weapon() -> void:
 
 		if fx_manager and active_weapon != "knife":
 			fx_manager.spawn_tracer(muzzle_world, final_end)
+		if p == 0 or not hit_peer_id.is_empty():
+			shot_fired.emit(active_weapon, origin, muzzle_world, final_end, hit_peer_id, hit_zone, hit_dist)
 
 
 func _throw_active_grenade() -> void:
@@ -625,10 +644,11 @@ func _throw_active_grenade() -> void:
 	inventory["grenades"] = gr
 	_fire_cooldown = 0.55
 
+	var g_origin := camera.global_position + (-camera.global_transform.basis.z * 0.6)
+	var g_vel := (-camera.global_transform.basis.z * 16.5) + Vector3(0, 4.2, 0) + velocity * 0.35
 	if fx_manager:
-		var origin := camera.global_position + (-camera.global_transform.basis.z * 0.6)
-		var vel := (-camera.global_transform.basis.z * 16.5) + Vector3(0, 4.2, 0) + velocity * 0.35
-		fx_manager.spawn_grenade(gtype, origin, vel, team, Callable(self, "_on_grenade_detonate"))
+		fx_manager.spawn_grenade(gtype, g_origin, g_vel, team, Callable(self, "_on_grenade_detonate"))
+	grenade_thrown_net.emit(gtype, g_origin, g_vel)
 	AudioManager.play_sfx("knife_slash", -5.0, 0.08)
 
 	var fallback: String = str(inventory["primary"]) if not str(inventory["primary"]).is_empty() else str(inventory["secondary"])

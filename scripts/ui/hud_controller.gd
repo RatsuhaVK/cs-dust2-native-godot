@@ -194,13 +194,14 @@ func _refresh_labels() -> void:
 	if perf_label:
 		perf_label.text = GameConfig.get_telemetry_string()
 	if score_label:
+		var net_tag: String = ("   [ID: %s · %dмс]" % [NetworkManager.room_code, NetworkManager.ping_ms]) if NetworkManager.is_in_room else ""
 		if bomb_planted:
-			score_label.text = "CT %d   |   💣 %dс   |   %d T" % [scores["CT"], int(ceil(bomb_time_left)), scores["T"]]
+			score_label.text = "CT %d   |   💣 %dс   |   %d T%s" % [scores["CT"], int(ceil(bomb_time_left)), scores["T"], net_tag]
 			score_label.modulate = Color(1.0, 0.32, 0.25)
 		else:
 			var mins: int = int(round_time_left) / 60
 			var secs: int = int(round_time_left) % 60
-			score_label.text = "CT %d   |   %d:%02d   |   %d T" % [scores["CT"], mins, secs, scores["T"]]
+			score_label.text = "CT %d   |   %d:%02d   |   %d T%s" % [scores["CT"], mins, secs, scores["T"], net_tag]
 			score_label.modulate = Color(1.0, 0.85, 0.38)
 	if vitals_label:
 		var wid: String = player.active_weapon
@@ -271,8 +272,8 @@ func _build_hud_ui() -> void:
 	# Top-center Score & Timer
 	var top_bar := PanelContainer.new()
 	top_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top_bar.offset_left = -175
-	top_bar.offset_right = 175
+	top_bar.offset_left = -255
+	top_bar.offset_right = 255
 	top_bar.offset_top = 12
 	top_bar.offset_bottom = 52
 	root_panel.add_child(top_bar)

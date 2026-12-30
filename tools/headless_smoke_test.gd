@@ -153,13 +153,35 @@ func _run_checks() -> void:
 		_fail("Player shop buy failed")
 		return
 
+	# 7. Verify NetworkManager (Cloud & Wi-Fi LAN WS URLs), RemotePlayer & AssetPatchManager
+	NetworkManager.set_server_url("https://cs-gravity.cloud.run")
+	if NetworkManager.ws_url != "wss://cs-gravity.cloud.run/ws":
+		_fail("NetworkManager Cloud WS URL mismatch: " + NetworkManager.ws_url)
+		return
+	if not AssetPatchManager.manifest_url.ends_with("/api/native/manifest.json"):
+		_fail("AssetPatchManager mirror URL mismatch: " + AssetPatchManager.manifest_url)
+		return
+	NetworkManager.set_server_url("192.168.43.1:8080")
+	if NetworkManager.ws_url != "ws://192.168.43.1:8080/ws":
+		_fail("NetworkManager LAN WS URL mismatch: " + NetworkManager.ws_url)
+		return
+	NetworkManager.set_server_url("https://cs-gravity.cloud.run")
+
+	var rp := RemotePlayer.new()
+	rp.setup("p_test1", "WebPlayer", "T", "karachenko", false)
+	main_inst.add_child(rp)
+	rp.apply_network_state({"x": 2.0, "y": 0.0, "z": -5.0, "yaw": 1.2, "crouch": false, "wep": "ak47", "alive": true, "hp": 85})
+	if rp.active_weapon != "ak47" or rp.hp != 85:
+		_fail("RemotePlayer network state sync failed")
+		return
+
 	for tier in ["ultra", "high", "medium", "low", "auto"]:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: weapons=%d weapon_glbs=%d operators=%d wavs=%d exact_textures=%d waypoints=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d callout=%s" % [
+	print("VERIFICATION_PASS: v1.4.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d exact_textures=%d waypoints=%d doors=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d ws=%s callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
-		wav_count, expected_textures.size(), world.waypoints.size(),
-		world.glass_panes.size(), main_inst.bots.size(), animated_bots, buy_count, callout
+		wav_count, expected_textures.size(), world.waypoints.size(), world.doors.size(),
+		world.glass_panes.size(), main_inst.bots.size(), animated_bots, buy_count, NetworkManager.ws_url, callout
 	])
 	get_tree().quit(0)

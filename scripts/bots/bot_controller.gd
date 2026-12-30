@@ -20,6 +20,7 @@ var armor: int = 50
 var has_helmet: bool = true
 var has_c4: bool = false
 var is_crouching: bool = false
+var round_frozen: bool = false
 
 var world_ref: Dust2World = null
 var fx_manager: CombatFxManager = null
@@ -147,7 +148,7 @@ func _play_anim(anim_name: String) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not alive:
+	if not alive or round_frozen:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
