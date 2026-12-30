@@ -7,7 +7,7 @@ config_version=5
 
 config/name="CS Dust 2 Native"
 config/description="Native cross-platform 3D tactical shooter on de_dust2 (Vulkan Forward+ / Mobile, 120Hz physics interpolation, OTA .pck updates)."
-config/version="1.1.0"
+config/version="1.2.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg5pmk6nt83ko"
-path="res://.godot/imported/crate_wood.png-12f9750fdae15f0665b4bded1db12ba8.ctex"
+uid="uid://b13xe7eywa5an"
+path="res://.godot/imported/tunnel_albedo.png-7f1a1c656763e7c8b170ac8cb13e63a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/crate_wood.png"
-dest_files=["res://.godot/imported/crate_wood.png-12f9750fdae15f0665b4bded1db12ba8.ctex"]
+source_file="res://assets/textures/tunnel_albedo.png"
+dest_files=["res://.godot/imported/tunnel_albedo.png-7f1a1c656763e7c8b170ac8cb13e63a2.ctex"]
 
 [params]
 

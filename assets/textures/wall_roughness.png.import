@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c25od7qu6up6w"
-path="res://.godot/imported/floor_tile.png-1b4ed64edb2114caedf5f77792e369dc.ctex"
+uid="uid://bx7fdxh3lu6pm"
+path="res://.godot/imported/wall_roughness.png-5da8f7f5c47c747cf83793e972d30bb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/floor_tile.png"
-dest_files=["res://.godot/imported/floor_tile.png-1b4ed64edb2114caedf5f77792e369dc.ctex"]
+source_file="res://assets/textures/wall_roughness.png"
+dest_files=["res://.godot/imported/wall_roughness.png-5da8f7f5c47c747cf83793e972d30bb9.ctex"]
 
 [params]
 

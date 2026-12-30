@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwbp4oh03jcme"
-path="res://.godot/imported/wall_concrete.png-d5c6d8d660fa012d77d907362a74256f.ctex"
+uid="uid://p33x7y4qvvuj"
+path="res://.godot/imported/door_frame_albedo.png-dd6c5b12768db7aa700b8a1b797476dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/wall_concrete.png"
-dest_files=["res://.godot/imported/wall_concrete.png-d5c6d8d660fa012d77d907362a74256f.ctex"]
+source_file="res://assets/textures/door_frame_albedo.png"
+dest_files=["res://.godot/imported/door_frame_albedo.png-dd6c5b12768db7aa700b8a1b797476dd.ctex"]
 
 [params]
 

@@ -41,12 +41,30 @@ func _draw() -> void:
 			var sh: float = maxf(2.0, (float(w["max_z"]) - float(w["min_z"])) * scale_px)
 			draw_rect(Rect2(center + Vector2(rx - sw * 0.5, rz - sh * 0.5), Vector2(sw, sh)), Color(0.32, 0.86, 0.44, 0.40))
 
+	# Draw Bombsite A / B yellow markers (matching web radar!)
+	var site_font: Font = ThemeDB.fallback_font
+	for skey in ["A", "B"]:
+		var sd = world_ref.bombsites.get(skey, null)
+		if sd is Dictionary:
+			var sx: float = (float(sd.get("minX", 0.0)) + float(sd.get("maxX", 0.0))) * 0.5 - px
+			var sz: float = (float(sd.get("minZ", 0.0)) + float(sd.get("maxZ", 0.0))) * 0.5 - pz
+			var rx: float = (sx * cos_y - sz * sin_y) * scale_px
+			var rz: float = (sx * sin_y + sz * cos_y) * scale_px
+			var sv := Vector2(rx, rz)
+			if sv.length() > r - 10.0:
+				sv = sv.normalized() * (r - 10.0)
+			var pos := center + sv
+			draw_rect(Rect2(pos - Vector2(6.5, 6.5), Vector2(13.0, 13.0)), Color(0.95, 0.68, 0.14, 0.92))
+			if site_font:
+				draw_string(site_font, pos + Vector2(-4.0, 4.0), skey, HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color(0.06, 0.08, 0.10))
+
 	# Draw combatants
 	for node in get_tree().get_nodes_in_group("combatants"):
 		if node == player_ref or not (node is Node3D) or not bool(node.get("alive")):
 			continue
-		var dx: float = node.global_position.x - px
-		var dz: float = node.global_position.z - pz
+		var n3d: Node3D = node as Node3D
+		var dx: float = n3d.global_position.x - px
+		var dz: float = n3d.global_position.z - pz
 		var rx: float = (dx * cos_y - dz * sin_y) * scale_px
 		var rz: float = (dx * sin_y + dz * cos_y) * scale_px
 		var v := Vector2(rx, rz)

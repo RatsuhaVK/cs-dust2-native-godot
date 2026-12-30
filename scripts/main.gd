@@ -365,7 +365,7 @@ func _build_main_menu() -> void:
 	card.add_child(vb)
 
 	var h1 := Label.new()
-	h1.text = "COUNTER-STRIKE DUST 2 · NATIVE v1.1 (VULKAN)"
+	h1.text = "COUNTER-STRIKE DUST 2 · NATIVE v1.2 (VULKAN)"
 	h1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h1.add_theme_font_size_override("font_size", 22)
 	h1.modulate = Color(1.0, 0.85, 0.36)

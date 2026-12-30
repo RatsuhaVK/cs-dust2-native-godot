@@ -1,12 +1,16 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+// Exact 1:1 Web PBR Cracked Wet Asphalt Shader:
+// Samples the extracted 512x512 web asphalt_albedo / asphalt_normal / asphalt_roughness maps
+// at exact 6.0m world-space tiling with subtle animated rain ripples restricted strictly to puddles.
 
-uniform vec3 base_asphalt_color : source_color = vec3(0.16, 0.19, 0.23);
-uniform vec3 puddle_tint : source_color = vec3(0.08, 0.11, 0.15);
-uniform float tile_scale = 0.22;
-uniform float rain_intensity = 0.85;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roughness_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float world_tile_size = 6.0;
+uniform float rain_ripple_strength = 0.14;
 
-varying vec3 world_pos;
+varying vec3 v_world_pos;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -14,87 +18,36 @@ float hash21(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-float noise2(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm(vec2 p) {
-	float v = 0.0;
-	float a = 0.5;
-	for (int i = 0; i < 4; i++) {
-		v += a * noise2(p);
-		p *= 2.07;
-		a *= 0.5;
-	}
-	return v;
-}
-
-// Voronoi edge distance creates crisp branching tectonic asphalt cracks
-float crack_mask(vec2 p) {
-	vec2 n = floor(p);
-	vec2 f = fract(p);
-	float md1 = 8.0;
-	float md2 = 8.0;
-	for (int j = -1; j <= 1; j++) {
-		for (int i = -1; i <= 1; i++) {
-			vec2 g = vec2(float(i), float(j));
-			vec2 o = vec2(hash21(n + g), hash21(n + g + vec2(17.1, 31.7)));
-			vec2 r = g + o - f;
-			float d = dot(r, r);
-			if (d < md1) {
-				md2 = md1;
-				md1 = d;
-			} else if (d < md2) {
-				md2 = d;
-			}
-		}
-	}
-	float edge = sqrt(md2) - sqrt(md1);
-	return 1.0 - smoothstep(0.015, 0.055, edge);
-}
-
 void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	vec2 wp = world_pos.xz * tile_scale;
-	float grain = fbm(wp * 9.5);
-	float macro = fbm(wp * 0.75);
-	float puddle = smoothstep(0.46, 0.64, macro);
-	float cracks = crack_mask(wp * 1.15 + vec2(grain * 0.12));
+	vec2 uv = v_world_pos.xz / world_tile_size;
 
-	// Concentric raindrop ripples inside wet puddles
-	vec2 rc = floor(wp * 4.5);
-	vec2 rf = fract(wp * 4.5) - 0.5;
-	float r_seed = hash21(rc);
-	float r_phase = fract(TIME * (1.25 + r_seed * 0.8) + r_seed * 6.0);
-	float r_dist = length(rf);
-	float ripple = sin((r_dist - r_phase * 0.45) * 44.0) * exp(-abs(r_dist - r_phase * 0.45) * 16.0) * (1.0 - r_phase);
-	ripple *= puddle * rain_intensity;
+	vec3 col = texture(albedo_tex, uv).rgb;
+	vec3 nmap = texture(normal_tex, uv).rgb;
+	float r_tex = texture(roughness_tex, uv).r;
 
-	vec3 col = mix(base_asphalt_color * (0.82 + grain * 0.36), puddle_tint, puddle * 0.65);
-	col = mix(col, vec3(0.03, 0.04, 0.05), cracks * 0.82);
+	// Puddles are areas where web roughnessMap is dark (< 0.35)
+	float puddle = clamp((0.42 - r_tex) * 2.6, 0.0, 1.0);
 
-	// Mirror-wet puddles (roughness ~0.07) reflect sky, neon signs, walls & players via native Vulkan SSR!
-	float rough = mix(0.62, 0.07, puddle);
-	rough = mix(rough, 0.92, cracks);
+	// Subtle crisp raindrop ripples ONLY inside puddles (never washes out asphalt cracks!)
+	vec2 rc = floor(v_world_pos.xz * 0.95);
+	vec2 rf = fract(v_world_pos.xz * 0.95) - 0.5;
+	float seed = hash21(rc);
+	float phase = fract(TIME * (1.1 + seed * 0.65) + seed * 6.28);
+	float dist = length(rf);
+	float ring = sin((dist - phase * 0.42) * 38.0) * exp(-abs(dist - phase * 0.42) * 18.0) * (1.0 - phase);
+	float rip = ring * puddle * rain_ripple_strength;
+
+	vec3 n_xy = nmap * 2.0 - 1.0;
+	n_xy.xy += vec2(rip, rip * 0.85);
+	NORMAL_MAP = normalize(vec3(n_xy.xy, max(0.2, n_xy.z))) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 1.05;
 
 	ALBEDO = col;
-	ROUGHNESS = rough;
-	METALLIC = mix(0.05, 0.22, puddle * (1.0 - cracks));
-	SPECULAR = mix(0.45, 0.92, puddle);
-
-	// Subtle procedural normal perturbation for aggregate + rain ripples + recessed cracks
-	float nx = (grain - 0.5) * 0.18 * (1.0 - puddle * 0.85) + ripple * 0.25 - cracks * 0.22;
-	float nz = (fbm(wp * 9.5 + vec2(4.2, 1.9)) - 0.5) * 0.18 * (1.0 - puddle * 0.85) + ripple * 0.25;
-	NORMAL_MAP = normalize(vec3(nx, nz, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 0.8;
+	ROUGHNESS = clamp(r_tex * 0.92, 0.06, 0.96);
+	METALLIC = mix(0.08, 0.24, puddle);
+	SPECULAR = mix(0.42, 0.88, puddle);
 }

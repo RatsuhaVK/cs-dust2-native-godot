@@ -464,9 +464,9 @@ func _build_buy_panel() -> void:
 
 	# Category Filter Row
 	var cat_row := HBoxContainer.new()
-	cat_row.add_theme_constant_override("separation", 6)
+	cat_row.add_theme_constant_override("separation", 5)
 	vb.add_child(cat_row)
-	for pair in [["Все", "all"], ["Пистолеты", "pistols"], ["ПП", "smgs"], ["Винтовки", "rifles"], ["Снайперки", "snipers"], ["Снаряжение", "gear"]]:
+	for pair in [["Все", "all"], ["Пистолеты", "pistols"], ["Дробовики", "shotguns"], ["ПП", "smgs"], ["Винтовки", "rifles"], ["Снайперки", "snipers"], ["Снаряжение", "gear"]]:
 		var cb := Button.new()
 		cb.text = pair[0]
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -490,7 +490,9 @@ func _build_buy_panel() -> void:
 
 func _populate_buy_grid() -> void:
 	if buy_grid == null or player == null: return
-	for c in buy_grid.get_children(): c.queue_free()
+	for c in buy_grid.get_children():
+		buy_grid.remove_child(c)
+		c.queue_free()
 
 	# Tactical Gear & Grenades
 	if _active_buy_cat == "all" or _active_buy_cat == "gear":
@@ -517,12 +519,18 @@ func _populate_buy_grid() -> void:
 
 	for wid in WeaponCatalog.weapons.keys():
 		var wep := WeaponCatalog.get_weapon(str(wid))
-		var team_req: String = str(wep.get("team", "BOTH"))
-		if team_req != "BOTH" and team_req != player.team: continue
+		var team_req: String = str(wep.get("team", "ANY")).to_upper()
+		if team_req != "ANY" and team_req != "BOTH" and not team_req.is_empty() and team_req != player.team:
+			continue
 		var slot: String = str(wep.get("slot", ""))
-		if slot != "primary" and slot != "secondary": continue
+		if slot != "primary" and slot != "secondary":
+			continue
 		var cat: String = str(wep.get("category", "rifles"))
-		if _active_buy_cat != "all" and cat != _active_buy_cat: continue
+		if _active_buy_cat != "all":
+			if _active_buy_cat == "rifles" and cat == "heavy":
+				pass
+			elif cat != _active_buy_cat:
+				continue
 
 		var btn := Button.new()
 		btn.text = "%s\n$%d · Урон %d · %d RPM" % [str(wep.get("name", wid)), int(wep.get("price", 0)), int(wep.get("damage", 30)), int(wep.get("rpm", 600))]

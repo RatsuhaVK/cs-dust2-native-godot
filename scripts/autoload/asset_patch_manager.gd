@@ -103,30 +103,32 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 func _handle_manifest(manifest: Dictionary) -> void:
 	# Contour 2: Binary app update check (Windows .exe / Android .apk)
 	var remote_ver: String = str(manifest.get("app_version", current_app_version))
-	if _is_version_newer(remote_ver, current_app_version):
+	var has_newer_ver: bool = _is_version_newer(remote_ver, current_app_version)
+	if has_newer_ver:
 		var plat_key: String = "android_url" if GameConfig.is_mobile else "windows_url"
 		var dl_url: String = str(manifest.get(plat_key, manifest.get("release_url", "")))
 		if not dl_url.is_empty():
 			binary_update_available.emit(remote_ver, dl_url)
 			_set_status("binary_update", "Доступно обновление приложения v%s" % remote_ver)
 
-	# Contour 1: Content .pck hot-patches (maps, weapons, operators, balance JSON)
-	var packs = manifest.get("packs", [])
-	if packs is Array:
-		for item in packs:
-			if not (item is Dictionary):
-				continue
-			var pid: String = str(item.get("id", ""))
-			var sha: String = str(item.get("sha256", "")).to_lower()
-			var url: String = str(item.get("url", ""))
-			if pid.is_empty() or url.is_empty():
-				continue
-			if str(_local_hashes.get(pid, "")).to_lower() != sha:
-				_pending_packs.append(item)
+	# Contour 1: Content .pck hot-patches — ONLY download when remote version is newer than bundled binary!
+	if has_newer_ver:
+		var packs = manifest.get("packs", [])
+		if packs is Array:
+			for item in packs:
+				if not (item is Dictionary):
+					continue
+				var pid: String = str(item.get("id", ""))
+				var sha: String = str(item.get("sha256", "")).to_lower()
+				var url: String = str(item.get("url", ""))
+				if pid.is_empty() or url.is_empty():
+					continue
+				if str(_local_hashes.get(pid, "")).to_lower() != sha:
+					_pending_packs.append(item)
 
 	if _pending_packs.is_empty():
-		if last_status_message.begins_with("Проверка"):
-			_set_status("up_to_date", "Актуальная версия v%s (%d паков)" % [current_app_version, mounted_packs.size()])
+		if not has_newer_ver:
+			_set_status("up_to_date", "Актуальная версия v%s" % current_app_version)
 		return
 
 	_download_next_pack()

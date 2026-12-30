@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddixlq48p8e5v"
-path="res://.godot/imported/wall_sandstone.png-2f090db99e0d94e8a0a082cc30bc9ad0.ctex"
+uid="uid://cxsqruowpsfft"
+path="res://.godot/imported/tunnel_normal.png-6a7ff526237a96743af35087b976453c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/wall_sandstone.png"
-dest_files=["res://.godot/imported/wall_sandstone.png-2f090db99e0d94e8a0a082cc30bc9ad0.ctex"]
+source_file="res://assets/textures/tunnel_normal.png"
+dest_files=["res://.godot/imported/tunnel_normal.png-6a7ff526237a96743af35087b976453c.ctex"]
 
 [params]
 

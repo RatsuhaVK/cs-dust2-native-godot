@@ -1,8 +1,8 @@
 extends Node
-## Automated Headless Verification Suite for CS Dust 2 Native v1.1.0 (Godot 4.8).
-## Boots inside the full project SceneTree with all Autoloads active, validates all 37 GLB assets,
-## 50 ballistic/foley WAVs, 16 PBR/graffiti textures, 34 Dijkstra waypoints, Mixamo skeletal
-## animations on bots, Source physics/shop/grenades, single-sheet glass fractures, and exits 0.
+## Automated Headless Verification Suite for CS Dust 2 Native v1.2.0 (Godot 4.8).
+## Validates all 37 GLBs, 50 ballistic/foley WAVs, 39 exact web PBR/neon/graffiti PNG textures,
+## 34 Dijkstra waypoints, Mixamo skeletal animations on bots, full Buy Menu (20+ items),
+## Source physics/damage/spray, single-sheet glass fractures, and exits 0.
 
 func _ready() -> void:
 	call_deferred("_run_checks")
@@ -14,7 +14,7 @@ func _fail(msg: String) -> void:
 
 
 func _run_checks() -> void:
-	print("=== CS Dust 2 Native v1.1.0 — Headless Verification ===")
+	print("=== CS Dust 2 Native v1.2.0 — Headless Verification ===")
 
 	# 1. Verify Autoloads & JSON manifests
 	if WeaponCatalog.weapons.size() < 25:
@@ -24,7 +24,6 @@ func _run_checks() -> void:
 		_fail("Expected 7 operators in OperatorCatalog, got %d" % OperatorCatalog.operators.size())
 		return
 
-	# Verify exact web damage & spray helpers
 	var ak_wep: Dictionary = WeaponCatalog.get_weapon("ak47")
 	var ak_dmg: Dictionary = WeaponCatalog.compute_damage(ak_wep, "head", 100, true, 15.0)
 	if int(ak_dmg.get("health_damage", 0)) <= 70:
@@ -35,7 +34,7 @@ func _run_checks() -> void:
 		_fail("AK-47 spray offset returned zero")
 		return
 
-	# 2. Verify all 30 weapon GLBs, 7 character GLBs, 50 WAVs, and 16 PBR textures
+	# 2. Verify all 30 weapon GLBs, 7 character GLBs, 50 WAVs, and exact web PBR textures
 	for op_id in OperatorCatalog.operators.keys():
 		var p: String = str(OperatorCatalog.operators[op_id]["glb"])
 		if not FileAccess.file_exists(p):
@@ -61,19 +60,27 @@ func _run_checks() -> void:
 		return
 
 	var expected_textures: Array[String] = [
-		"wall_sandstone.png", "wall_concrete.png", "crate_wood.png", "crate_metal.png",
-		"container_iso.png", "floor_tile.png", "skyscraper_facade.png",
+		"asphalt_albedo.png", "asphalt_normal.png", "asphalt_roughness.png",
+		"wall_albedo.png", "wall_normal.png", "wall_roughness.png", "wall_graphic_albedo.png",
+		"deck_albedo.png", "deck_normal.png", "deck_roughness.png",
+		"container_albedo.png", "container_normal.png",
+		"crate_wood_albedo.png", "crate_wood_normal.png",
+		"crate_metal_albedo.png", "crate_metal_normal.png",
+		"tunnel_albedo.png", "tunnel_normal.png",
+		"door_albedo.png", "door_frame_albedo.png", "glass_albedo.png", "skyscraper_facade.png",
 		"mural_wildstyle.png", "mural_siteA.png", "mural_siteB.png", "mural_goose.png",
 		"mural_cyberSkull.png", "mural_cyberArrows.png",
+		"neon_sign_0.png", "neon_sign_1.png", "neon_sign_2.png", "neon_sign_3.png",
+		"neon_sign_4.png", "neon_sign_5.png", "neon_sign_6.png", "neon_sign_7.png", "neon_sign_8.png",
 		"decal_site_a.png", "decal_site_b.png", "muzzle_corona.png"
 	]
 	for tex_name in expected_textures:
 		var tp := "res://assets/textures/" + tex_name
 		if not ResourceLoader.exists(tp):
-			_fail("Missing imported texture: " + tp)
+			_fail("Missing imported exact web texture: " + tp)
 			return
 
-	# 3. Boot Main scene (builds entire Dust 2 world, Player, CombatFx, HUD, Main Menu)
+	# 3. Boot Main scene (builds batched Dust 2 world, Storm Sky, Player, CombatFx, HUD, Main Menu)
 	var main_scene: PackedScene = load("res://scenes/main.tscn")
 	if main_scene == null:
 		_fail("Failed to load res://scenes/main.tscn")
@@ -82,7 +89,7 @@ func _run_checks() -> void:
 	add_child(main_inst)
 	await get_tree().process_frame
 
-	# 4. Verify world built cleanly (waypoints, glass panes, rain, clouds, cars)
+	# 4. Verify world built cleanly
 	var world: Dust2World = main_inst.world
 	if world == null or world.glass_panes.size() < 150:
 		_fail("Dust2World failed to build glass panes")
@@ -103,7 +110,7 @@ func _run_checks() -> void:
 		_fail("Glass shatter test failed")
 		return
 
-	# 6. Start a live match with bots & verify Mixamo retargeted animations + shop + callouts
+	# 6. Start a live match with bots & verify Mixamo animations + full Buy Menu + shop
 	main_inst.start_match()
 	await get_tree().physics_frame
 	await get_tree().process_frame
@@ -116,25 +123,28 @@ func _run_checks() -> void:
 		if b._anim_player != null and b._anim_player.has_animation("aim_crouch_idle") and b._anim_player.has_animation("aim_run"):
 			animated_bots += 1
 	if animated_bots == 0:
-		_fail("No bots received retargeted Mixamo animations (aim_crouch_idle / aim_run)")
+		_fail("No bots received retargeted Mixamo animations")
 		return
 
-	# Test shop purchases (armor + HE grenade)
+	# Verify full Buy Menu populates >= 20 items (6 gear + >=18 CT/ANY weapons)
+	main_inst.hud._populate_buy_grid()
+	var buy_count: int = main_inst.hud.buy_grid.get_child_count()
+	if buy_count < 20:
+		_fail("Buy Menu populated too few items: %d (expected >=20)" % buy_count)
+		return
+
 	main_inst.player.money = 16000
-	var bought_kevlar: bool = main_inst.player.buy_catalog_item("kevlar")
-	var bought_he: bool = main_inst.player.buy_catalog_item("he")
-	if not bought_kevlar or not bought_he:
-		_fail("Player shop buy failed: kevlar=%s he=%s" % [str(bought_kevlar), str(bought_he)])
+	if not main_inst.player.buy_catalog_item("kevlar") or not main_inst.player.buy_catalog_item("he"):
+		_fail("Player shop buy failed")
 		return
 
-	# Test graphics presets switching
 	for tier in ["ultra", "high", "medium", "low", "auto"]:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: weapons=%d weapon_glbs=%d operators=%d wavs=%d textures=%d waypoints=%d glass_panes=%d bots=%d anim_bots=%d callout=%s" % [
+	print("VERIFICATION_PASS: weapons=%d weapon_glbs=%d operators=%d wavs=%d exact_textures=%d waypoints=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
 		wav_count, expected_textures.size(), world.waypoints.size(),
-		world.glass_panes.size(), main_inst.bots.size(), animated_bots, callout
+		world.glass_panes.size(), main_inst.bots.size(), animated_bots, buy_count, callout
 	])
 	get_tree().quit(0)

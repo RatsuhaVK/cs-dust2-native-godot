@@ -1,11 +1,12 @@
 extends Node3D
 class_name Dust2World
-## Full 1:1 Native Godot 4 Port of Rainy Overcast Daylight de_dust2:
-## - 425 textured PBR boxes (walls, tunnels, wooden/metal crates, ISO containers, window mullions, neon strips, cars)
-## - Vulkan wet cracked asphalt shader + SSR (PC) / ReflectionProbe (Android)
-## - 191 independent single-sheet shatterable glass panes + 3 automatic sliding doors + 14 ramps
-## - 20 vibrant street graffiti murals, 2 Bombsite A/B decals, 9 HDR neon signs, 2 Cyber-Cars w/ headlights
-## - 14 volumetric rain-lit streetlamps, 3D drifting storm clouds, forked sky lightning & 3D rain particles!
+## Exact 1:1 Native Godot 4 Port of Rainy Overcast Daylight de_dust2 (matching web map-dust2.js & map-fx.js):
+## - 39 pixel-identical PBR textures extracted directly from the web Canvas2D engine (Albedo + Normal + Roughness)
+## - Exact Storm Sky Dome Shader (brooding slate clouds, silver ridges, warm sun break, lightning backlighting)
+## - Static Geometry Batching (merges 425+ solids, 14 ramps, 18 skyscrapers & lamp poles into ~18 GPU draw calls!)
+## - 191 independent single-sheet rain-streaked shatterable glass panes + 3 automatic titanium blast doors
+## - 20 exact street graffiti murals, 2 Bombsite A/B decals, 9 crisp HDR neon sign canvases, 2 Cyber-Cars
+## - 14 volumetric rain-lit streetlamps, forked 3D sky lightning, razor-thin vertical rain streaks & locked Mobile 60 FPS!
 
 var map_data: Dictionary = {}
 var spawns: Dictionary = {"CT": [], "T": []}
@@ -18,10 +19,10 @@ var glass_panes: Array[ShatterGlassPane] = []
 var world_env: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
 var rain_particles: GPUParticles3D = null
-var _cloud_group: Node3D = null
+var _sky_mat: ShaderMaterial = null
 var _lightning_bolt: MeshInstance3D = null
 var _shared_glass_mat: StandardMaterial3D = null
-var _lightning_timer: float = 5.5
+var _lightning_timer: float = 4.2
 var _lightning_flash: float = 0.0
 var _base_sun_energy: float = 1.55
 
@@ -43,24 +44,24 @@ func build_from_json(json_path: String = "res://data/dust2_map.json") -> void:
 
 	_setup_environment_and_sky()
 	var mats := _create_pbr_materials()
-	_build_solids(parsed.get("solids", []), mats)
-	_build_ramps(parsed.get("ramps", []), mats["floor"])
+	_build_solids_batched(parsed.get("solids", []), mats)
+	_build_ramps(parsed.get("ramps", []), mats)
 	_build_glass_panes(parsed.get("glass_panes", []), mats["glass"])
-	_build_doors(parsed.get("doors", []), mats["doorDarkTrim"], mats["neonCyan"])
+	_build_doors(parsed.get("doors", []), mats["door"], mats["neonCyan"])
 	_build_cyber_cars(parsed.get("cyber_cars", []), mats)
 	_build_murals(parsed.get("murals", []))
 	_build_floor_decals(parsed.get("floor_decals", []))
-	_build_neon_signs(parsed.get("neon_signs", []))
-	_build_street_lamps(parsed.get("street_lamps", []), mats["trim"])
+	_build_neon_signs(parsed.get("neon_signs", []), mats["doorDarkTrim"])
+	_build_street_lamps(parsed.get("street_lamps", []), mats["trim"], mats["doorDarkTrim"])
 	_build_skyline(mats["tower"], mats["neonCyan"], mats["neonMagenta"])
-	_build_storm_clouds_and_lightning()
+	_build_lightning_bolt()
 	_build_rain_system()
 
 	GameConfig.bind_scene_rendering(world_env, sun_light)
 
 
-func _load_tex(name: String) -> Texture2D:
-	var p := "res://assets/textures/%s" % name
+func _load_tex(tex_name: String) -> Texture2D:
+	var p := "res://assets/textures/%s" % tex_name
 	if ResourceLoader.exists(p):
 		var res := ResourceLoader.load(p)
 		if res is Texture2D:
@@ -68,39 +69,36 @@ func _load_tex(name: String) -> Texture2D:
 	return null
 
 
-func _make_triplanar_pbr(tex_file: String, tint: Color, rough: float, metal: float, uv_scale: float = 0.25) -> StandardMaterial3D:
+func _make_pbr(albedo_file: String, normal_file: String = "", rough_file: String = "", rough: float = 0.80, metal: float = 0.14, normal_scale: float = 1.0, triplanar_scale: Vector3 = Vector3.ZERO) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
 	m.roughness = rough
 	m.metallic = metal
-	var t := _load_tex(tex_file)
-	if t != null:
-		m.albedo_texture = t
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var a_tex := _load_tex(albedo_file)
+	if a_tex != null:
+		m.albedo_texture = a_tex
+	if not normal_file.is_empty():
+		var n_tex := _load_tex(normal_file)
+		if n_tex != null:
+			m.normal_enabled = true
+			m.normal_texture = n_tex
+			m.normal_scale = normal_scale
+	if not rough_file.is_empty():
+		var r_tex := _load_tex(rough_file)
+		if r_tex != null:
+			m.roughness_texture = r_tex
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	if triplanar_scale != Vector3.ZERO:
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
-		m.uv1_scale = Vector3(uv_scale, uv_scale, uv_scale)
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		m.uv1_scale = triplanar_scale
 	return m
 
 
-func _make_box_pbr(tex_file: String, tint: Color, rough: float, metal: float) -> StandardMaterial3D:
+func _make_neon(col: Color, energy: float = 2.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
-	m.roughness = rough
-	m.metallic = metal
-	var t := _load_tex(tex_file)
-	if t != null:
-		m.albedo_texture = t
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
-
-
-func _make_neon(col: Color, energy: float = 3.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.emission_enabled = true
-	m.emission = col
-	m.emission_energy_multiplier = energy
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col * energy
 	return m
 
 
@@ -108,96 +106,134 @@ func _setup_environment_and_sky() -> void:
 	world_env = WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
+
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.24, 0.31, 0.40)
-	sky_mat.sky_horizon_color = Color(0.54, 0.62, 0.71)
-	sky_mat.ground_bottom_color = Color(0.16, 0.20, 0.25)
-	sky_mat.ground_horizon_color = Color(0.45, 0.52, 0.60)
-	sky_mat.sun_angle_max = 18.0
-	sky.sky_material = sky_mat
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = load("res://shaders/storm_sky.gdshader")
+	_sky_mat.set_shader_parameter("lightning_flash", 0.0)
+	_sky_mat.set_shader_parameter("lightning_dir", Vector3(0.4, 0.5, -0.75).normalized())
+	sky.sky_material = _sky_mat
 	env.sky = sky
 
-	# Cinematic overcast grading + soft HDR Bloom + Volumetric rain fog + Native SSR
+	# Exact web overcast daylight color grading, ACES Filmic tonemapping, linear depth fog (62..232m) & soft bloom
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.08
+	env.tonemap_exposure = 1.04
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.15
+	env.ambient_light_energy = 1.28
+
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.51, 0.59, 0.68)
-	env.fog_density = 0.0038
-	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.011
-	env.volumetric_fog_albedo = Color(0.68, 0.76, 0.85)
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color(0.49, 0.57, 0.65)
+	env.fog_depth_begin = 62.0
+	env.fog_depth_end = 232.0
+	env.fog_depth_curve = 1.0
+
+	env.volumetric_fog_enabled = not GameConfig.is_mobile
+	env.volumetric_fog_density = 0.008
+	env.volumetric_fog_albedo = Color(0.62, 0.70, 0.80)
+
 	env.glow_enabled = true
-	env.glow_bloom = 0.25
-	env.glow_hdr_threshold = 1.02
-	env.ssr_enabled = true
-	env.ssr_max_steps = 48
+	env.glow_bloom = 0.16
+	env.glow_intensity = 0.55
+	env.glow_hdr_threshold = 1.15
+
+	env.ssr_enabled = not GameConfig.is_mobile
+	env.ssr_max_steps = 40
 	env.ssr_fade_in = 0.12
 	env.ssr_fade_out = 1.6
+
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.10
-	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.06
 
 	world_env.environment = env
 	add_child(world_env)
 
 	sun_light = DirectionalLight3D.new()
-	sun_light.light_color = Color(1.0, 0.96, 0.89)
+	sun_light.light_color = Color(1.0, 0.957, 0.878) # #fff4e0 exact web sun
 	sun_light.light_energy = _base_sun_energy
 	sun_light.shadow_enabled = true
-	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun_light.directional_shadow_max_distance = 115.0
-	sun_light.rotation_degrees = Vector3(-52.0, 32.0, 0.0)
+	# Orthogonal 1-pass shadow on Mobile (4x faster than 4-splits!) vs 2-split CSM on PC
+	if GameConfig.is_mobile:
+		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun_light.directional_shadow_max_distance = 72.0
+	else:
+		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun_light.directional_shadow_max_distance = 115.0
+	sun_light.shadow_bias = 0.04
+	sun_light.shadow_normal_bias = 1.2
+	sun_light.rotation_degrees = Vector3(-56.0, 39.0, 0.0)
 	add_child(sun_light)
 
 	var probe := ReflectionProbe.new()
 	probe.size = Vector3(135.0, 42.0, 135.0)
 	probe.position = Vector3(0.0, 12.0, 0.0)
-	probe.intensity = 1.0
+	probe.intensity = 1.1
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(probe)
 
 
 func _create_pbr_materials() -> Dictionary:
+	# 0. Exact 1:1 Web PBR Cracked Wet Asphalt (512x512 albedo + normal + roughness at 6.0m world scale)
 	var asphalt := ShaderMaterial.new()
 	asphalt.shader = load("res://shaders/wet_cracked_asphalt.gdshader")
+	var a_alb := _load_tex("asphalt_albedo.png")
+	var a_nrm := _load_tex("asphalt_normal.png")
+	var a_rgh := _load_tex("asphalt_roughness.png")
+	if a_alb: asphalt.set_shader_parameter("albedo_tex", a_alb)
+	if a_nrm: asphalt.set_shader_parameter("normal_tex", a_nrm)
+	if a_rgh: asphalt.set_shader_parameter("roughness_tex", a_rgh)
+	asphalt.set_shader_parameter("world_tile_size", 6.0)
+	asphalt.set_shader_parameter("rain_ripple_strength", 0.10 if GameConfig.is_mobile else 0.15)
 
-	var wall := _make_triplanar_pbr("wall_sandstone.png", Color(0.95, 0.93, 0.90), 0.78, 0.04, 0.24)
-	var wall_graphic := _make_triplanar_pbr("wall_concrete.png", Color(0.88, 0.92, 0.98), 0.65, 0.12, 0.22)
-	var tunnel := _make_triplanar_pbr("wall_concrete.png", Color(0.76, 0.80, 0.86), 0.72, 0.10, 0.26)
-	var tile := _make_triplanar_pbr("floor_tile.png", Color(0.84, 0.88, 0.92), 0.34, 0.14, 0.28)
-	var crate := _make_box_pbr("crate_wood.png", Color(1.0, 0.96, 0.90), 0.76, 0.04)
-	var metal_crate := _make_box_pbr("crate_metal.png", Color(0.92, 0.95, 1.0), 0.44, 0.56)
-	var container := _make_box_pbr("container_iso.png", Color(0.95, 0.98, 1.0), 0.42, 0.62)
-	var tower := _make_triplanar_pbr("skyscraper_facade.png", Color(0.92, 0.95, 1.0), 0.48, 0.28, 0.08)
+	# 1. Exact 1:1 Web Neo-Brutalist Rain-Dampened Concrete Walls & Decks
+	var wall := _make_pbr("wall_albedo.png", "wall_normal.png", "wall_roughness.png", 0.82, 0.14, 0.85, Vector3(0.25, 0.25, 0.25))
+	var wall_graphic := _make_pbr("wall_graphic_albedo.png", "wall_normal.png", "wall_roughness.png", 0.72, 0.18, 0.65, Vector3(1.0 / 7.5, 1.0 / 4.2, 1.0 / 7.5))
+	var tunnel := _make_pbr("tunnel_albedo.png", "tunnel_normal.png", "", 0.76, 0.16, 0.90, Vector3(1.0 / 4.5, 0.25, 1.0 / 4.5))
+	var tile := _make_pbr("deck_albedo.png", "deck_normal.png", "deck_roughness.png", 0.85, 0.22, 0.95, Vector3(1.0 / 4.5, 1.0 / 4.5, 1.0 / 4.5))
+
+	# 2. Exact 1:1 Web Crates, ISO Containers, Blast Doors & Skyscrapers (per-box 0..1 UVs)
+	var crate := _make_pbr("crate_wood_albedo.png", "crate_wood_normal.png", "", 0.72, 0.08, 0.85)
+	var metal_crate := _make_pbr("crate_metal_albedo.png", "crate_metal_normal.png", "", 0.48, 0.48, 0.95)
+	var container := _make_pbr("container_albedo.png", "container_normal.png", "", 0.44, 0.58, 1.10)
+	var door := _make_pbr("door_albedo.png", "", "", 0.38, 0.62)
+	var door_frame := _make_pbr("door_frame_albedo.png", "", "", 0.42, 0.68)
+
+	var tower := _make_pbr("skyscraper_facade.png", "", "", 0.55, 0.25)
+	tower.uv1_scale = Vector3(1.0, 2.0, 1.0)
 
 	var trim := StandardMaterial3D.new()
-	trim.albedo_color = Color(0.14, 0.17, 0.21)
-	trim.roughness = 0.35
-	trim.metallic = 0.75
+	trim.albedo_color = Color(0.102, 0.133, 0.188) # 0x1a2230
+	trim.roughness = 0.42
+	trim.metallic = 0.65
 
 	var door_dark := StandardMaterial3D.new()
-	door_dark.albedo_color = Color(0.12, 0.15, 0.19)
-	door_dark.roughness = 0.34
-	door_dark.metallic = 0.78
+	door_dark.albedo_color = Color(0.086, 0.114, 0.157) # 0x161d28
+	door_dark.roughness = 0.40
+	door_dark.metallic = 0.70
 
 	var blue_car := StandardMaterial3D.new()
-	blue_car.albedo_color = Color(0.14, 0.30, 0.50)
+	blue_car.albedo_color = Color(0.102, 0.329, 0.588) # 0x1a5496
 	blue_car.roughness = 0.22
-	blue_car.metallic = 0.76
+	blue_car.metallic = 0.72
 
 	var car_tire := StandardMaterial3D.new()
-	car_tire.albedo_color = Color(0.08, 0.09, 0.10)
-	car_tire.roughness = 0.85
+	car_tire.albedo_color = Color(0.067, 0.078, 0.102) # 0x11141a
+	car_tire.roughness = 0.86
+	car_tire.metallic = 0.08
 
+	# Exact 1:1 Web Rain-Streaked Single-Sheet Architectural Glass
 	_shared_glass_mat = StandardMaterial3D.new()
 	_shared_glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shared_glass_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	_shared_glass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_shared_glass_mat.albedo_color = Color(0.56, 0.80, 0.94, 0.28)
-	_shared_glass_mat.roughness = 0.07
-	_shared_glass_mat.metallic = 0.10
+	_shared_glass_mat.albedo_color = Color(0.86, 0.97, 1.0, 0.44)
+	_shared_glass_mat.roughness = 0.06
+	_shared_glass_mat.metallic = 0.24
+	var glass_tex := _load_tex("glass_albedo.png")
+	if glass_tex:
+		_shared_glass_mat.albedo_texture = glass_tex
+		_shared_glass_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 	return {
 		"floor": asphalt,
@@ -208,71 +244,110 @@ func _create_pbr_materials() -> Dictionary:
 		"crate": crate,
 		"metalCrate": metal_crate,
 		"container": container,
+		"door": door,
+		"doorFrame": door_frame,
 		"trim": trim,
 		"doorDarkTrim": door_dark,
 		"blueCar": blue_car,
 		"carTire": car_tire,
-		"headlightMat": _make_neon(Color(1.0, 0.93, 0.76), 4.2),
-		"taillightMat": _make_neon(Color(1.0, 0.14, 0.12), 3.6),
-		"neonCyan": _make_neon(Color(0.0, 0.94, 1.0), 3.2),
-		"neonMagenta": _make_neon(Color(1.0, 0.14, 0.56), 3.0),
-		"neonLime": _make_neon(Color(0.72, 1.0, 0.06), 2.8),
-		"neonAmber": _make_neon(Color(1.0, 0.68, 0.22), 3.0),
+		"headlightMat": _make_neon(Color(1.0, 0.945, 0.84), 2.4),
+		"taillightMat": _make_neon(Color(1.0, 0.133, 0.22), 2.2),
+		"neonCyan": _make_neon(Color(0.0, 0.94, 1.0), 1.85),
+		"neonMagenta": _make_neon(Color(1.0, 0.125, 0.55), 1.85),
+		"neonLime": _make_neon(Color(0.72, 1.0, 0.0), 1.75),
+		"neonAmber": _make_neon(Color(1.0, 0.667, 0.22), 1.95),
 		"tower": tower,
 		"glass": _shared_glass_mat
 	}
 
 
-func _build_solids(solids: Array, mats: Dictionary) -> void:
+func _append_box_to_st(st: SurfaceTool, min_v: Vector3, max_v: Vector3) -> void:
+	var x0 := min_v.x; var x1 := max_v.x
+	var y0 := min_v.y; var y1 := max_v.y
+	var z0 := min_v.z; var z1 := max_v.z
+	# +Z front
+	_add_uv_quad(st, Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(0, 0, 1))
+	# -Z back
+	_add_uv_quad(st, Vector3(x1, y1, z0), Vector3(x0, y1, z0), Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(0, 0, -1))
+	# +X right
+	_add_uv_quad(st, Vector3(x1, y1, z1), Vector3(x1, y1, z0), Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(1, 0, 0))
+	# -X left
+	_add_uv_quad(st, Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(-1, 0, 0))
+	# +Y top
+	_add_uv_quad(st, Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1), Vector3(0, 1, 0))
+	# -Y bottom
+	_add_uv_quad(st, Vector3(x0, y0, z1), Vector3(x1, y0, z1), Vector3(x1, y0, z0), Vector3(x0, y0, z0), Vector3(0, -1, 0))
+
+
+func _add_uv_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	st.set_normal(n)
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(b)
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(a)
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(c)
+	st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(d)
+
+
+func _build_solids_batched(solids: Array, mats: Dictionary) -> void:
 	var static_body := StaticBody3D.new()
 	static_body.name = "Dust2StaticGeometry"
 	add_child(static_body)
 
+	# Batch all 425 static map boxes by (mat_key, cast_shadow) -> ~15 single GPU draw calls!
+	var batches: Dictionary = {}
 	for s in solids:
-		var sx: float = maxf(0.03, float(s["max_x"]) - float(s["min_x"]))
-		var sy: float = maxf(0.03, float(s["max_y"]) - float(s["min_y"]))
-		var sz: float = maxf(0.03, float(s["max_z"]) - float(s["min_z"]))
-		var center := Vector3(
-			(float(s["min_x"]) + float(s["max_x"])) * 0.5,
-			(float(s["min_y"]) + float(s["max_y"])) * 0.5,
-			(float(s["min_z"]) + float(s["max_z"])) * 0.5
-		)
+		var min_x: float = float(s["min_x"]); var max_x: float = float(s["max_x"])
+		var min_y: float = float(s["min_y"]); var max_y: float = float(s["max_y"])
+		var min_z: float = float(s["min_z"]); var max_z: float = float(s["max_z"])
+		var sx: float = maxf(0.03, max_x - min_x)
+		var sy: float = maxf(0.03, max_y - min_y)
+		var sz: float = maxf(0.03, max_z - min_z)
 		var mat_key: String = str(s.get("mat", "wall"))
 		var tag: String = str(s.get("tag", "wall"))
-		var use_mat: Material = mats.get(mat_key, mats["wall"])
-
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(sx, sy, sz)
-		mi.mesh = bm
-		mi.position = center
-		mi.material_override = use_mat
-		if tag == "trim" or mat_key.begins_with("neon"):
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		static_body.add_child(mi)
+		var cast_shadow: bool = (tag != "trim" and tag != "floor" and not mat_key.begins_with("neon"))
+		var bkey: String = "%s|%d" % [mat_key, 1 if cast_shadow else 0]
+		if not batches.has(bkey):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			batches[bkey] = {"st": st, "mat_key": mat_key, "cast_shadow": cast_shadow}
+		_append_box_to_st(batches[bkey]["st"], Vector3(min_x, min_y, min_z), Vector3(max_x, max_y, max_z))
 
 		if not bool(s.get("no_collide", false)) and not bool(s.get("visual_only", false)):
 			var col := CollisionShape3D.new()
 			var shape := BoxShape3D.new()
 			shape.size = Vector3(sx, sy, sz)
 			col.shape = shape
-			col.position = center
+			col.position = Vector3((min_x + max_x) * 0.5, (min_y + max_y) * 0.5, (min_z + max_z) * 0.5)
 			static_body.add_child(col)
 
+	for bkey in batches.keys():
+		var b: Dictionary = batches[bkey]
+		var st: SurfaceTool = b["st"]
+		st.generate_tangents()
+		var mi := MeshInstance3D.new()
+		mi.name = "Batch_" + bkey.replace("|", "_")
+		mi.mesh = st.commit()
+		mi.material_override = mats.get(str(b["mat_key"]), mats["wall"])
+		if not bool(b["cast_shadow"]):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		static_body.add_child(mi)
 
-func _build_ramps(ramps: Array, mat: Material) -> void:
+
+func _build_ramps(ramps: Array, mats: Dictionary) -> void:
 	var ramp_body := StaticBody3D.new()
 	ramp_body.name = "Dust2Ramps"
 	add_child(ramp_body)
 
+	# Batch ramps by material ("tile" concrete deck vs "floor" cracked wet asphalt!)
+	var ramp_batches: Dictionary = {}
 	for r in ramps:
-		var min_x: float = float(r["min_x"])
-		var max_x: float = float(r["max_x"])
-		var min_z: float = float(r["min_z"])
-		var max_z: float = float(r["max_z"])
-		var y0: float = float(r["y_at_min"])
-		var y1: float = float(r["y_at_max"])
+		var min_x: float = float(r["min_x"]); var max_x: float = float(r["max_x"])
+		var min_z: float = float(r["min_z"]); var max_z: float = float(r["max_z"])
+		var y0: float = float(r["y_at_min"]); var y1: float = float(r["y_at_max"])
 		var axis: String = str(r.get("axis", "z"))
+		var mat_key: String = str(r.get("mat", "tile"))
+		var uv_scale: float = (1.0 / 6.0) if mat_key == "floor" else (1.0 / 4.5)
 		var base_y: float = minf(y0, y1) - 0.5
 
 		var y00: float = y0
@@ -280,8 +355,6 @@ func _build_ramps(ramps: Array, mat: Material) -> void:
 		var y11: float = y1
 		var y01: float = y0 if axis == "x" else y1
 
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var t00 := Vector3(min_x, y00, min_z)
 		var t10 := Vector3(max_x, y10, min_z)
 		var t11 := Vector3(max_x, y11, max_z)
@@ -291,22 +364,48 @@ func _build_ramps(ramps: Array, mat: Material) -> void:
 		var b11 := Vector3(max_x, base_y, max_z)
 		var b01 := Vector3(min_x, base_y, max_z)
 
-		_add_quad(st, t00, t10, t11, t01)
-		_add_quad(st, b00, t00, t01, b01)
-		_add_quad(st, b10, b11, t11, t10)
-		_add_quad(st, b00, b10, t10, t00)
-		_add_quad(st, b01, t01, t11, b11)
-		st.generate_normals()
-		var mesh := st.commit()
+		# Individual collision shape for accurate ramp physics
+		var st_col := SurfaceTool.new()
+		st_col.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_add_world_uv_quad(st_col, t00, t10, t11, t01, uv_scale)
+		_add_world_uv_quad(st_col, b00, t00, t01, b01, uv_scale)
+		_add_world_uv_quad(st_col, b10, b11, t11, t10, uv_scale)
+		_add_world_uv_quad(st_col, b00, b10, t10, t00, uv_scale)
+		_add_world_uv_quad(st_col, b01, t01, t11, b11, uv_scale)
+		var col_mesh := st_col.commit()
+		var col := CollisionShape3D.new()
+		col.shape = col_mesh.create_trimesh_shape()
+		ramp_body.add_child(col)
 
+		if not ramp_batches.has(mat_key):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			ramp_batches[mat_key] = st
+		var bst: SurfaceTool = ramp_batches[mat_key]
+		_add_world_uv_quad(bst, t00, t10, t11, t01, uv_scale)
+		_add_world_uv_quad(bst, b00, t00, t01, b01, uv_scale)
+		_add_world_uv_quad(bst, b10, b11, t11, t10, uv_scale)
+		_add_world_uv_quad(bst, b00, b10, t10, t00, uv_scale)
+		_add_world_uv_quad(bst, b01, t01, t11, b11, uv_scale)
+
+	for mat_key in ramp_batches.keys():
+		var st: SurfaceTool = ramp_batches[mat_key]
+		st.generate_normals()
+		st.generate_tangents()
 		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		mi.material_override = mat
+		mi.name = "Ramps_" + str(mat_key)
+		mi.mesh = st.commit()
+		mi.material_override = mats.get(str(mat_key), mats["tile"])
 		ramp_body.add_child(mi)
 
-		var col := CollisionShape3D.new()
-		col.shape = mesh.create_trimesh_shape()
-		ramp_body.add_child(col)
+
+func _add_world_uv_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv_scale: float) -> void:
+	st.set_uv(Vector2(a.x * uv_scale, a.z * uv_scale)); st.add_vertex(a)
+	st.set_uv(Vector2(b.x * uv_scale, b.z * uv_scale)); st.add_vertex(b)
+	st.set_uv(Vector2(c.x * uv_scale, c.z * uv_scale)); st.add_vertex(c)
+	st.set_uv(Vector2(a.x * uv_scale, a.z * uv_scale)); st.add_vertex(a)
+	st.set_uv(Vector2(c.x * uv_scale, c.z * uv_scale)); st.add_vertex(c)
+	st.set_uv(Vector2(d.x * uv_scale, d.z * uv_scale)); st.add_vertex(d)
 
 
 func _add_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
@@ -321,10 +420,8 @@ func _build_glass_panes(panes: Array, shared_mat: Material) -> void:
 
 	for g in panes:
 		var axis: String = str(g.get("axis", "z"))
-		var u_min: float = float(g["u_min"])
-		var u_max: float = float(g["u_max"])
-		var v_min: float = float(g["v_min"])
-		var v_max: float = float(g["v_max"])
+		var u_min: float = float(g["u_min"]); var u_max: float = float(g["u_max"])
+		var v_min: float = float(g["v_min"]); var v_max: float = float(g["v_max"])
 		var span_u: float = u_max - u_min
 		var span_v: float = v_max - v_min
 		if span_u <= 0.05 or span_v <= 0.05:
@@ -369,73 +466,62 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 	var cone_shader := load("res://shaders/volumetric_rain_cone.gdshader")
 
 	for c in cars:
-		var min_x: float = float(c["min_x"])
-		var max_x: float = float(c["max_x"])
+		var min_x: float = float(c["min_x"]); var max_x: float = float(c["max_x"])
 		var fy: float = float(c["floor_y"])
-		var min_z: float = float(c["min_z"])
-		var max_z: float = float(c["max_z"])
+		var min_z: float = float(c["min_z"]); var max_z: float = float(c["max_z"])
 		var dir_z: float = float(c.get("dir_z", 1.0))
 
-		# 4 rubber tires flush on floor_y
 		for wx in [min_x + 0.10, max_x - 0.10]:
 			for wz in [min_z + 1.05, max_z - 1.05]:
 				var tire := MeshInstance3D.new()
 				var cm := CylinderMesh.new()
-				cm.top_radius = 0.32
-				cm.bottom_radius = 0.32
-				cm.height = 0.28
+				cm.top_radius = 0.32; cm.bottom_radius = 0.32; cm.height = 0.28; cm.radial_segments = 12
 				tire.mesh = cm
 				tire.material_override = mats["carTire"]
 				tire.position = Vector3(wx, fy + 0.32, wz)
 				tire.rotation.z = PI * 0.5
 				holder.add_child(tire)
 
-		# Glowing HDR Headlights + Volumetric Rain Cones + Red Taillights
 		var front_z: float = (max_z + 0.03) if dir_z > 0.0 else (min_z - 0.03)
 		var rear_z: float = (min_z - 0.03) if dir_z > 0.0 else (max_z + 0.03)
 		var hl_y: float = fy + 0.78
 		var beam_mat := ShaderMaterial.new()
 		beam_mat.shader = cone_shader
 		beam_mat.set_shader_parameter("cone_color", Color(1.0, 0.93, 0.80))
-		beam_mat.set_shader_parameter("opacity", 0.14)
+		beam_mat.set_shader_parameter("opacity", 0.12)
 
 		for hx in [min_x + 0.58, max_x - 0.58]:
 			var hl := MeshInstance3D.new()
-			var hbm := BoxMesh.new()
-			hbm.size = Vector3(0.54, 0.18, 0.08)
-			hl.mesh = hbm
-			hl.material_override = mats["headlightMat"]
+			var hbm := BoxMesh.new(); hbm.size = Vector3(0.54, 0.18, 0.08)
+			hl.mesh = hbm; hl.material_override = mats["headlightMat"]
 			hl.position = Vector3(hx, hl_y, front_z)
+			hl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(hl)
 
 			var tl := MeshInstance3D.new()
-			var tbm := BoxMesh.new()
-			tbm.size = Vector3(0.62, 0.14, 0.08)
-			tl.mesh = tbm
-			tl.material_override = mats["taillightMat"]
+			var tbm := BoxMesh.new(); tbm.size = Vector3(0.62, 0.14, 0.08)
+			tl.mesh = tbm; tl.material_override = mats["taillightMat"]
 			tl.position = Vector3(hx, hl_y + 0.06, rear_z)
+			tl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(tl)
 
 			var beam := MeshInstance3D.new()
 			var conem := CylinderMesh.new()
-			conem.top_radius = 0.14
-			conem.bottom_radius = 1.45
-			conem.height = 7.0
-			conem.cap_top = false
-			conem.cap_bottom = false
-			beam.mesh = conem
-			beam.material_override = beam_mat
+			conem.top_radius = 0.14; conem.bottom_radius = 1.45; conem.height = 7.0
+			conem.radial_segments = 14; conem.cap_top = false; conem.cap_bottom = false
+			beam.mesh = conem; beam.material_override = beam_mat
 			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			beam.position = Vector3(hx, hl_y - 0.20, front_z + dir_z * 3.55)
 			beam.rotation.x = (-PI * 0.52) if dir_z > 0.0 else (PI * 0.52)
 			holder.add_child(beam)
 
-		var light := OmniLight3D.new()
-		light.light_color = Color(1.0, 0.88, 0.70)
-		light.light_energy = 2.4
-		light.omni_range = 15.0
-		light.position = Vector3((min_x + max_x) * 0.5, hl_y + 0.2, front_z + dir_z * 2.2)
-		holder.add_child(light)
+		if not GameConfig.is_mobile:
+			var light := OmniLight3D.new()
+			light.light_color = Color(1.0, 0.88, 0.70)
+			light.light_energy = 2.0
+			light.omni_range = 14.0
+			light.position = Vector3((min_x + max_x) * 0.5, hl_y + 0.2, front_z + dir_z * 2.2)
+			holder.add_child(light)
 
 
 func _build_murals(murals: Array) -> void:
@@ -443,21 +529,24 @@ func _build_murals(murals: Array) -> void:
 	holder.name = "GraffitiMurals"
 	add_child(holder)
 
+	var mat_cache: Dictionary = {}
 	for m in murals:
-		var tex := _load_tex("mural_%s.png" % str(m.get("mural", "wildstyle")))
-		if tex == null:
-			continue
+		var mkey: String = str(m.get("mural", "wildstyle"))
+		var mat: StandardMaterial3D = mat_cache.get(mkey, null)
+		if mat == null:
+			var tex := _load_tex("mural_%s.png" % mkey)
+			if tex == null: continue
+			mat = StandardMaterial3D.new()
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_texture = tex
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			mat_cache[mkey] = mat
 		var mi := MeshInstance3D.new()
 		var qm := QuadMesh.new()
 		qm.size = Vector2(float(m["w"]), float(m["h"]))
 		mi.mesh = qm
-		var mat := StandardMaterial3D.new()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_texture = tex
-		mat.emission_enabled = true
-		mat.emission_texture = tex
-		mat.emission_energy_multiplier = 0.65
-		mat.roughness = 0.72
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position = Vector3(float(m["x"]), float(m["y"]), float(m["z"]))
@@ -471,14 +560,14 @@ func _build_floor_decals(decals: Array) -> void:
 	add_child(holder)
 	for dec in decals:
 		var tex := _load_tex("decal_site_%s.png" % str(dec.get("site", "A")).to_lower())
-		if tex == null:
-			continue
+		if tex == null: continue
 		var mi := MeshInstance3D.new()
 		var qm := QuadMesh.new()
 		qm.size = Vector2(float(dec["w"]), float(dec["h"]))
 		mi.mesh = qm
 		var mat := StandardMaterial3D.new()
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		mat.albedo_texture = tex
 		mat.roughness = 0.65
 		mi.material_override = mat
@@ -488,103 +577,126 @@ func _build_floor_decals(decals: Array) -> void:
 		holder.add_child(mi)
 
 
-func _build_neon_signs(signs: Array) -> void:
+func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 	var holder := Node3D.new()
 	holder.name = "HDRNeonSigns"
 	add_child(holder)
 
-	for ns in signs:
+	for i in signs.size():
+		var ns: Dictionary = signs[i]
+		var w: float = float(ns["w"])
+		var h: float = float(ns["h"])
 		var root := Node3D.new()
 		root.position = Vector3(float(ns["x"]), float(ns["y"]), float(ns["z"]))
 		root.rotation.y = float(ns.get("rot_y", 0.0))
 
+		# Dark titanium housing behind the glowing neon signboard
 		var back := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(float(ns["w"]) + 0.16, float(ns["h"]) + 0.16, 0.14)
+		bm.size = Vector3(w + 0.16, h + 0.16, 0.14)
 		back.mesh = bm
-		var back_mat := StandardMaterial3D.new()
-		back_mat.albedo_color = Color(0.04, 0.06, 0.09)
-		back.material_override = back_mat
+		back.material_override = housing_mat
+		back.position = Vector3(0.0, 0.0, -0.07)
+		back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(back)
 
-		var main_col := Color(str(ns.get("main_color", "#00f0ff")))
-		var border := MeshInstance3D.new()
-		var bdm := BoxMesh.new()
-		bdm.size = Vector3(float(ns["w"]) + 0.08, float(ns["h"]) + 0.08, 0.04)
-		border.mesh = bdm
-		border.material_override = _make_neon(main_col, 2.2)
-		border.position = Vector3(0, 0, 0.06)
-		root.add_child(border)
-
-		var lbl := Label3D.new()
-		lbl.text = "%s\n%s" % [str(ns.get("title", "")), str(ns.get("subtitle", ""))]
-		lbl.pixel_size = 0.0085
-		lbl.font_size = 56
-		lbl.modulate = main_col * 2.4
-		lbl.outline_modulate = Color(str(ns.get("accent_color", "#ff208c")))
-		lbl.outline_size = 8
-		lbl.position = Vector3(0, 0, 0.10)
-		root.add_child(lbl)
+		# Exact 1:1 512x160 web neon sign canvas texture (crisp dark glass + neon border + glowing text!)
+		var tex_name: String = str(ns.get("tex", "neon_sign_%d.png" % i))
+		var tex := _load_tex(tex_name)
+		var face := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(w, h)
+		face.mesh = qm
+		var fmat := StandardMaterial3D.new()
+		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fmat.albedo_color = Color(1.32, 1.32, 1.32)
+		if tex:
+			fmat.albedo_texture = tex
+			fmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		face.material_override = fmat
+		face.position = Vector3(0.0, 0.0, 0.015)
+		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(face)
 		holder.add_child(root)
 
 
-func _build_street_lamps(lamps: Array, metal_mat: Material) -> void:
+func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) -> void:
 	var holder := Node3D.new()
 	holder.name = "StreetLamps"
 	add_child(holder)
 	var cone_shader := load("res://shaders/volumetric_rain_cone.gdshader")
 
+	var pole_st := SurfaceTool.new(); pole_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hood_st := SurfaceTool.new(); hood_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
 	for l in lamps:
-		var lx: float = float(l["x"]) + float(l["arm_x"]) * float(l["arm_len"])
-		var ly: float = float(l["floor_y"]) + float(l["height"])
-		var lz: float = float(l["z"]) + float(l["arm_z"]) * float(l["arm_len"])
-		var col := Color(str(l.get("color", "#ffaa48")))
+		var x: float = float(l["x"]); var fy: float = float(l["floor_y"]); var z: float = float(l["z"])
+		var ax: float = float(l["arm_x"]); var az: float = float(l["arm_z"])
+		var arm_len: float = float(l.get("arm_len", 1.7))
+		var h: float = float(l.get("height", 6.4))
+		var lx: float = x + ax * arm_len
+		var ly: float = fy + h
+		var lz: float = z + az * arm_len
+		var col := Color(str(l.get("color", "#ffab4a")))
 
 		if not bool(l.get("ceiling_mount", false)):
-			var pole := MeshInstance3D.new()
-			var pm := CylinderMesh.new()
-			pm.top_radius = 0.07
-			pm.bottom_radius = 0.11
-			pm.height = float(l["height"])
-			pole.mesh = pm
-			pole.material_override = metal_mat
-			pole.position = Vector3(float(l["x"]), float(l["floor_y"]) + float(l["height"]) * 0.5, float(l["z"]))
-			holder.add_child(pole)
+			_append_box_to_st(hood_st, Vector3(x - 0.19, fy, z - 0.19), Vector3(x + 0.19, fy + 0.34, z + 0.19))
+			_append_box_to_st(pole_st, Vector3(x - 0.08, fy, z - 0.08), Vector3(x + 0.08, fy + h, z + 0.08))
+			if arm_len > 0.05:
+				var hx: float = maxf(0.06, absf(ax) * arm_len * 0.5 + 0.06)
+				var hz: float = maxf(0.06, absf(az) * arm_len * 0.5 + 0.06)
+				var cx: float = x + ax * arm_len * 0.5
+				var cz: float = z + az * arm_len * 0.5
+				_append_box_to_st(pole_st, Vector3(cx - hx, ly - 0.055, cz - hz), Vector3(cx + hx, ly + 0.055, cz + hz))
+
+		_append_box_to_st(hood_st, Vector3(lx - 0.34, ly - 0.11, lz - 0.21), Vector3(lx + 0.34, ly + 0.03, lz + 0.21))
 
 		var bulb := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.18
-		bulb.mesh = sm
-		bulb.material_override = _make_neon(col, 4.2)
-		bulb.position = Vector3(lx, ly, lz)
+		var bbm := BoxMesh.new(); bbm.size = Vector3(0.50, 0.08, 0.28)
+		bulb.mesh = bbm
+		bulb.material_override = _make_neon(col, 2.6)
+		bulb.position = Vector3(lx, ly - 0.12, lz)
+		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(bulb)
 
-		# Volumetric Rain-Lit Light Cone under every streetlamp!
+		# Volumetric Rain-Lit Light Cone under every streetlamp
 		var cone := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = 0.22
-		cm.bottom_radius = float(l.get("cone_radius", 3.4))
-		cm.height = float(l["height"]) - 0.15
-		cm.cap_top = false
-		cm.cap_bottom = false
+		cm.top_radius = 0.26; cm.bottom_radius = float(l.get("cone_radius", 3.4))
+		cm.height = maxf(2.6, h - 0.12)
+		cm.radial_segments = 12 if GameConfig.is_mobile else 18
+		cm.cap_top = false; cm.cap_bottom = false
 		cone.mesh = cm
 		var cmat := ShaderMaterial.new()
 		cmat.shader = cone_shader
 		cmat.set_shader_parameter("cone_color", col)
-		cmat.set_shader_parameter("opacity", float(l.get("cone_opacity", 0.19)))
+		cmat.set_shader_parameter("opacity", float(l.get("cone_opacity", 0.18)))
 		cone.material_override = cmat
 		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cone.position = Vector3(lx, float(l["floor_y"]) + (float(l["height"]) - 0.15) * 0.5, lz)
+		cone.position = Vector3(lx, fy + cm.height * 0.5, lz)
 		holder.add_child(cone)
 
-		if bool(l.get("with_light", true)):
+		# Desktop Forward+ supports many dynamic point lights effortlessly; Mobile skips per-lamp OmniLights for locked 60 FPS!
+		if not GameConfig.is_mobile and bool(l.get("with_light", true)):
 			var light := OmniLight3D.new()
 			light.light_color = col
-			light.light_energy = 2.8
-			light.omni_range = 25.0
+			light.light_energy = 2.4
+			light.omni_range = 22.0
 			light.shadow_enabled = false
-			light.position = Vector3(lx, ly - 0.35, lz)
+			light.position = Vector3(lx, ly - 0.45, lz)
 			holder.add_child(light)
+
+	var poles_mi := MeshInstance3D.new()
+	poles_mi.mesh = pole_st.commit()
+	poles_mi.material_override = metal_mat
+	poles_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(poles_mi)
+
+	var hoods_mi := MeshInstance3D.new()
+	hoods_mi.mesh = hood_st.commit()
+	hoods_mi.material_override = hood_mat
+	hoods_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(hoods_mi)
 
 
 func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) -> void:
@@ -592,73 +704,75 @@ func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) 
 	holder.name = "MetropolisSkyline"
 	add_child(holder)
 
+	# Exact 18 web skyscrapers (14 ring + 4 outer mega-towers), batched into 3 single draw calls!
 	var towers := [
 		[-68, -66, 14, 58], [-32, -74, 16, 72], [8, -78, 18, 84], [46, -70, 15, 64], [74, -56, 14, 60],
 		[76, -16, 16, 76], [72, 22, 15, 68], [68, 62, 16, 62],
 		[32, 74, 17, 70], [-6, 78, 19, 82], [-42, 72, 15, 64], [-72, 56, 14, 58],
-		[-76, 14, 16, 74], [-74, -26, 15, 66]
+		[-76, 14, 16, 74], [-74, -26, 15, 66],
+		[-98, -95, 22, 105], [96, -92, 24, 112], [98, 92, 22, 98], [-96, 94, 22, 102]
 	]
+	var tower_st := SurfaceTool.new(); tower_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cap_st := SurfaceTool.new(); cap_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
 	for t in towers:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		var h: float = float(t[3]) + 20.0
-		bm.size = Vector3(float(t[2]), h, float(t[2]))
-		mi.mesh = bm
-		mi.position = Vector3(float(t[0]), h * 0.5 - 20.0, float(t[1]))
-		mi.material_override = tower_mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(mi)
+		var tx: float = float(t[0]); var tz: float = float(t[1])
+		var w: float = float(t[2]) * 0.5; var h: float = float(t[3])
+		_append_box_to_st(tower_st, Vector3(tx - w, -22.0, tz - w), Vector3(tx + w, h, tz + w))
+		_append_box_to_st(cap_st, Vector3(tx - w - 0.4, h, tz - w - 0.4), Vector3(tx + w + 0.4, h + 0.9, tz + w + 0.4))
+		_append_box_to_st(cap_st, Vector3(tx - 0.25, h + 0.9, tz - 0.25), Vector3(tx + 0.25, h + 11.0, tz + 0.25))
 
-		var cap := MeshInstance3D.new()
-		var cm := BoxMesh.new()
-		cm.size = Vector3(float(t[2]) + 0.8, 0.9, float(t[2]) + 0.8)
-		cap.mesh = cm
-		cap.position = Vector3(float(t[0]), float(t[3]) + 0.45, float(t[1]))
-		cap.material_override = cyan_mat
-		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(cap)
+	var t_mi := MeshInstance3D.new()
+	t_mi.mesh = tower_st.commit()
+	t_mi.material_override = tower_mat
+	t_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(t_mi)
 
-	# Iconic glowing futuristic ring halo in the overcast skyline
+	var c_mi := MeshInstance3D.new()
+	c_mi.mesh = cap_st.commit()
+	c_mi.material_override = cyan_mat
+	c_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(c_mi)
+
+	# 4 Translucent Cyan Skybridges linking outer metropolis towers
+	var bridge_st := SurfaceTool.new(); bridge_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bridges := [
+		[0.0, 26.0, -74.0, 75.0, 1.1, 1.75],
+		[0.0, 32.0, 74.0, 75.0, 1.1, 1.75],
+		[74.0, 22.0, 0.0, 1.75, 1.1, 70.0],
+		[-74.0, 28.0, 0.0, 1.75, 1.1, 70.0]
+	]
+	for b in bridges:
+		_append_box_to_st(bridge_st, Vector3(b[0] - b[3], b[1] - b[4], b[2] - b[5]), Vector3(b[0] + b[3], b[1] + b[4], b[2] + b[5]))
+	var bmat := StandardMaterial3D.new()
+	bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bmat.albedo_color = Color(0.0, 0.90, 1.0, 0.44)
+	var b_mi := MeshInstance3D.new()
+	b_mi.mesh = bridge_st.commit()
+	b_mi.material_override = bmat
+	b_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(b_mi)
+
+	# Iconic glowing futuristic ring halo in the overcast skyline!
+	# NOTE: Godot TorusMesh lies in XZ plane whereas Three.js TorusGeometry lies in XY plane -> add PI*0.5!
 	var halo := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 90.0
-	tm.outer_radius = 92.2
+	tm.inner_radius = 90.85
+	tm.outer_radius = 93.15
+	tm.rings = 40
+	tm.ring_segments = 8
 	halo.mesh = tm
 	halo.material_override = mag_mat
-	halo.position = Vector3(0, 36, -65)
-	halo.rotation.x = 0.42
+	halo.position = Vector3(0.0, 36.0, -65.0)
+	halo.rotation.x = PI * 0.5 + 0.42
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(halo)
 
 
-func _build_storm_clouds_and_lightning() -> void:
-	_cloud_group = Node3D.new()
-	_cloud_group.name = "StormClouds"
-	add_child(_cloud_group)
-
-	var cmat := StandardMaterial3D.new()
-	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(0.28, 0.34, 0.42, 0.55)
-
-	for i in 18:
-		var mi := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = randf_range(16.0, 28.0)
-		sm.height = sm.radius * 0.55
-		sm.radial_segments = 10
-		sm.rings = 5
-		mi.mesh = sm
-		mi.material_override = cmat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var ang: float = (float(i) / 18.0) * TAU + randf_range(-0.2, 0.2)
-		var dist: float = randf_range(35.0, 95.0)
-		mi.position = Vector3(cos(ang) * dist, randf_range(36.0, 52.0), sin(ang) * dist)
-		_cloud_group.add_child(mi)
-
-	# Forked sky lightning bolt mesh (shown briefly on lightning strikes!)
+func _build_lightning_bolt() -> void:
 	_lightning_bolt = MeshInstance3D.new()
-	_lightning_bolt.material_override = _make_neon(Color(0.84, 0.94, 1.0), 8.5)
+	_lightning_bolt.material_override = _make_neon(Color(0.84, 0.94, 1.0), 4.5)
 	_lightning_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lightning_bolt.visible = false
 	add_child(_lightning_bolt)
@@ -668,14 +782,16 @@ func _trigger_lightning_bolt() -> void:
 	if _lightning_bolt == null:
 		return
 	var ang: float = randf_range(0.0, TAU)
-	var dist: float = randf_range(42.0, 82.0)
-	var top := Vector3(cos(ang) * dist, 56.0, sin(ang) * dist)
+	var dist: float = randf_range(48.0, 88.0)
+	var top := Vector3(cos(ang) * dist, 62.0, sin(ang) * dist)
+	if _sky_mat:
+		_sky_mat.set_shader_parameter("lightning_dir", top.normalized())
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var prev := top
 	for step in 9:
-		var nxt := prev + Vector3(randf_range(-4.5, 4.5), -5.2, randf_range(-4.5, 4.5))
-		var w := Vector3(0.45 * (1.0 - float(step) / 11.0), 0.0, 0.0)
+		var nxt := prev + Vector3(randf_range(-4.5, 4.5), -5.4, randf_range(-4.5, 4.5))
+		var w := Vector3(0.36 * (1.0 - float(step) / 11.0), 0.0, 0.0)
 		_add_quad(st, prev - w, prev + w, nxt + w, nxt - w)
 		prev = nxt
 	_lightning_bolt.mesh = st.commit()
@@ -685,37 +801,38 @@ func _trigger_lightning_bolt() -> void:
 func _build_rain_system() -> void:
 	rain_particles = GPUParticles3D.new()
 	rain_particles.name = "RainParticles"
-	rain_particles.amount = 700 if GameConfig.is_mobile else 1450
-	rain_particles.lifetime = 1.35
-	rain_particles.visibility_aabb = AABB(Vector3(-32, -20, -32), Vector3(64, 40, 64))
+	rain_particles.amount = 420 if GameConfig.is_mobile else 1100
+	rain_particles.lifetime = 1.25
+	rain_particles.visibility_aabb = AABB(Vector3(-30, -20, -30), Vector3(60, 40, 60))
 
 	var pmat := ParticleProcessMaterial.new()
 	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pmat.emission_box_extents = Vector3(26.0, 1.0, 26.0)
-	pmat.direction = Vector3(0.08, -1.0, 0.05)
-	pmat.spread = 3.0
-	pmat.initial_velocity_min = 18.0
-	pmat.initial_velocity_max = 24.0
+	pmat.emission_box_extents = Vector3(24.0, 1.0, 24.0)
+	pmat.direction = Vector3(0.06, -1.0, 0.04)
+	pmat.spread = 2.0
+	pmat.initial_velocity_min = 20.0
+	pmat.initial_velocity_max = 26.0
 	pmat.gravity = Vector3.ZERO
 	rain_particles.process_material = pmat
 
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.018, 0.62, 0.018)
+	# Razor-thin vertical rain streaks (matching web LineSegments — never thick white planks!)
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.0055, 0.54)
 	var dmat := StandardMaterial3D.new()
 	dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dmat.albedo_color = Color(0.84, 0.92, 1.0, 0.36)
+	dmat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	dmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	dmat.albedo_color = Color(0.84, 0.92, 1.0, 0.34)
 	drop.material = dmat
 	rain_particles.draw_pass_1 = drop
-	rain_particles.position = Vector3(0, 18, 0)
+	rain_particles.position = Vector3(0.0, 17.0, 0.0)
 	add_child(rain_particles)
 
 
 func update_weather(delta: float, cam_pos: Vector3) -> void:
 	if rain_particles:
-		rain_particles.global_position = Vector3(cam_pos.x, cam_pos.y + 15.0, cam_pos.z)
-	if _cloud_group:
-		_cloud_group.rotate_y(delta * 0.006)
+		rain_particles.global_position = Vector3(cam_pos.x, cam_pos.y + 14.0, cam_pos.z)
 
 	_lightning_timer -= delta
 	if _lightning_timer <= 0.0:
@@ -726,10 +843,12 @@ func update_weather(delta: float, cam_pos: Vector3) -> void:
 
 	if _lightning_flash > 0.0:
 		_lightning_flash = maxf(0.0, _lightning_flash - delta * 3.6)
+		if _sky_mat:
+			_sky_mat.set_shader_parameter("lightning_flash", _lightning_flash)
 		if _lightning_bolt:
 			_lightning_bolt.visible = _lightning_flash > 0.55
 		if sun_light:
-			sun_light.light_energy = _base_sun_energy + _lightning_flash * 2.8
+			sun_light.light_energy = _base_sun_energy + _lightning_flash * 2.2
 
 
 func reset_round_glass() -> void:

@@ -24,7 +24,7 @@ const profMatch = modelsSrc.match(/const WEAPON_RENDER_PROFILES = (\{[\s\S]*?\n\
 const renderProfiles = profMatch ? Function(`return (${profMatch[1]})`)() : {};
 
 const weaponsOut = {
-  version: '1.1.0',
+  version: '1.2.0',
   player_constants: physMod.PLAYER_CONSTANTS,
   categories: physMod.BUY_CATEGORIES,
   catalog: physMod.BUY_CATALOG,
@@ -32,11 +32,31 @@ const weaponsOut = {
   weapons: {}
 };
 
+// Build exact weapon -> UI buy category lookup from BUY_CATALOG
+const catByWeapon = new Map();
+for (const entry of (physMod.BUY_CATALOG || [])) {
+  if (entry?.id && entry?.category) {
+    catByWeapon.set(entry.id, entry.category);
+  }
+}
+
 for (const [id, wep] of Object.entries(physMod.WEAPONS)) {
   const m = glbById.get(id);
+  let cat = catByWeapon.get(id) || wep.category || '';
+  if (!cat) {
+    if (wep.slot === 'secondary') cat = 'pistols';
+    else if (wep.slot === 'melee') cat = 'melee';
+    else if (['m3', 'xm1014'].includes(id)) cat = 'shotguns';
+    else if (['mac10', 'tmp', 'mp5', 'ump45', 'p90', 'mp9'].includes(id)) cat = 'smgs';
+    else if (['awp', 'ssg08', 'g3sg1', 'sg550'].includes(id)) cat = 'snipers';
+    else if (id === 'm249' || id === 'shield') cat = 'heavy';
+    else cat = 'rifles';
+  }
   weaponsOut.weapons[id] = {
     ...wep,
     id,
+    category: cat,
+    team: wep.team || 'ANY',
     glb: `res://assets/arsenal/glb/${id}.glb`,
     sockets: m?.sockets || null,
     render: renderProfiles[id] || null
@@ -73,12 +93,14 @@ const mapSrc = fs.readFileSync(path.join(WEB_ROOT, 'public/js/map-dust2.js'), 'u
 const neonSigns = [];
 for (const m of mapSrc.matchAll(/addNeonSign\(([^)]+)\);/g)) {
   const args = Function(`return [${m[1]}]`)();
+  const idx = neonSigns.length;
   neonSigns.push({
     x: args[0], y: args[1], z: args[2],
     w: args[3], h: args[4], rot_y: args[5],
     title: args[6], subtitle: args[7] || '',
     main_color: args[8] || '#00f0ff',
-    accent_color: args[9] || '#ff208c'
+    accent_color: args[9] || '#ff208c',
+    tex: `neon_sign_${idx}.png`
   });
 }
 
@@ -189,6 +211,10 @@ dust2ShimSrc = dust2ShimSrc.replace(
       });
     }`
 );
+dust2ShimSrc = dust2ShimSrc.replace(
+  'world.ramps.push({ minX, maxX, minZ, maxZ, yAtMin, yAtMax, axis });',
+  'world.ramps.push({ minX, maxX, minZ, maxZ, yAtMin, yAtMax, axis, mat: mat?._matKey || \'tile\' });'
+);
 fs.writeFileSync(path.join(tmpDir, 'map-dust2.js'), dust2ShimSrc);
 
 const THREE = await import(threeUrl);
@@ -215,7 +241,8 @@ const ramps = (world.ramps || []).map((r) => ({
   min_x: Number(r.minX.toFixed(3)), max_x: Number(r.maxX.toFixed(3)),
   min_z: Number(r.minZ.toFixed(3)), max_z: Number(r.maxZ.toFixed(3)),
   y_at_min: Number(r.yAtMin.toFixed(3)), y_at_max: Number(r.yAtMax.toFixed(3)),
-  axis: r.axis
+  axis: r.axis,
+  mat: r.mat || 'tile'
 }));
 
 const glassPanes = (world.glassElements || []).map((g) => ({

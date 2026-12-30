@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "player_constants": {
     "RADIUS": 0.42,
     "STAND_HEIGHT": 1.78,
@@ -1736,6 +1736,7 @@
       "recoilPitch": 0.01,
       "recoilYaw": 0.01,
       "automatic": false,
+      "category": "Снаряжение",
       "glb": "res://assets/arsenal/glb/knife.glb",
       "sockets": {
         "socket_muzzle": [
@@ -1816,6 +1817,7 @@
       "recoilYaw": 0.008,
       "automatic": false,
       "isShield": true,
+      "category": "Снаряжение",
       "glb": "res://assets/arsenal/glb/shield.glb",
       "sockets": {
         "socket_grip_l": [
@@ -1901,6 +1903,7 @@
       "recoilPitch": 0.018,
       "recoilYaw": 0.009,
       "automatic": false,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/glock.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2007,6 +2010,7 @@
       "recoilYaw": 0.008,
       "automatic": false,
       "silenced": true,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/usps.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2112,6 +2116,7 @@
       "recoilPitch": 0.022,
       "recoilYaw": 0.009,
       "automatic": false,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/p228.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2217,6 +2222,7 @@
       "recoilPitch": 0.058,
       "recoilYaw": 0.022,
       "automatic": false,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/deagle.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2323,6 +2329,7 @@
       "recoilYaw": 0.013,
       "automatic": false,
       "dualWield": true,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/elite.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2441,6 +2448,7 @@
       "recoilPitch": 0.019,
       "recoilYaw": 0.009,
       "automatic": false,
+      "category": "Пистолеты",
       "glb": "res://assets/arsenal/glb/fiveseven.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2548,6 +2556,7 @@
       "recoilPitch": 0.062,
       "recoilYaw": 0.016,
       "automatic": false,
+      "category": "Дробовики",
       "glb": "res://assets/arsenal/glb/m3.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2660,6 +2669,7 @@
       "recoilPitch": 0.044,
       "recoilYaw": 0.015,
       "automatic": true,
+      "category": "Дробовики",
       "glb": "res://assets/arsenal/glb/xm1014.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2770,6 +2780,7 @@
       "recoilPitch": 0.021,
       "recoilYaw": 0.016,
       "automatic": true,
+      "category": "Пистолеты-пулемёты",
       "glb": "res://assets/arsenal/glb/mac10.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2881,6 +2892,7 @@
       "recoilYaw": 0.013,
       "automatic": true,
       "silenced": true,
+      "category": "Пистолеты-пулемёты",
       "glb": "res://assets/arsenal/glb/tmp.glb",
       "sockets": {
         "socket_muzzle": [
@@ -2986,6 +2998,7 @@
       "recoilPitch": 0.018,
       "recoilYaw": 0.012,
       "automatic": true,
+      "category": "Пистолеты-пулемёты",
       "glb": "res://assets/arsenal/glb/mp5.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3096,6 +3109,7 @@
       "recoilPitch": 0.022,
       "recoilYaw": 0.013,
       "automatic": true,
+      "category": "Пистолеты-пулемёты",
       "glb": "res://assets/arsenal/glb/ump45.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3206,6 +3220,7 @@
       "recoilPitch": 0.018,
       "recoilYaw": 0.014,
       "automatic": true,
+      "category": "Пистолеты-пулемёты",
       "glb": "res://assets/arsenal/glb/p90.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3310,6 +3325,7 @@
       "recoilPitch": 0.018,
       "recoilYaw": 0.013,
       "automatic": true,
+      "category": "smgs",
       "glb": "res://assets/arsenal/glb/mp9.glb",
       "sockets": null,
       "render": null
@@ -3338,6 +3354,7 @@
       "recoilPitch": 0.026,
       "recoilYaw": 0.016,
       "automatic": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/galil.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3448,6 +3465,7 @@
       "recoilPitch": 0.024,
       "recoilYaw": 0.014,
       "automatic": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/famas.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3553,6 +3571,7 @@
       "recoilPitch": 0.031,
       "recoilYaw": 0.019,
       "automatic": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/ak47.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3664,6 +3683,7 @@
       "recoilYaw": 0.012,
       "automatic": true,
       "silenced": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/m4a1s.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3778,6 +3798,7 @@
       "automatic": false,
       "hasScope": true,
       "boltAction": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/ssg08.glb",
       "sockets": {
         "socket_muzzle": [
@@ -3893,6 +3914,7 @@
       "automatic": true,
       "hasScope": true,
       "singleZoom": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/sg552.glb",
       "sockets": {
         "socket_muzzle": [
@@ -4008,6 +4030,7 @@
       "automatic": true,
       "hasScope": true,
       "singleZoom": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/aug.glb",
       "sockets": {
         "socket_muzzle": [
@@ -4117,6 +4140,7 @@
       "automatic": true,
       "hasScope": true,
       "boltAction": false,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/sg550.glb",
       "sockets": {
         "socket_muzzle": [
@@ -4231,6 +4255,7 @@
       "automatic": false,
       "hasScope": true,
       "boltAction": true,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/awp.glb",
       "sockets": {
         "socket_muzzle": [
@@ -4345,6 +4370,7 @@
       "automatic": true,
       "hasScope": true,
       "boltAction": false,
+      "category": "Винтовки и снайперские",
       "glb": "res://assets/arsenal/glb/g3sg1.glb",
       "sockets": {
         "socket_muzzle": [
@@ -4455,6 +4481,7 @@
       "recoilPitch": 0.028,
       "recoilYaw": 0.018,
       "automatic": true,
+      "category": "Пулемёты",
       "glb": "res://assets/arsenal/glb/m249.glb",
       "sockets": {
         "socket_muzzle": [

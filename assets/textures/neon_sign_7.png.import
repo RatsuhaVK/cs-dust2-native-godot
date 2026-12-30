@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvb8c3xlyx1p1"
-path="res://.godot/imported/container_iso.png-9b153df6cbcddcfd44798a0301e48c7e.ctex"
+uid="uid://caqm3twc1a3wd"
+path="res://.godot/imported/neon_sign_7.png-dc8158d58e3cab9ff88118727383da63.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/container_iso.png"
-dest_files=["res://.godot/imported/container_iso.png-9b153df6cbcddcfd44798a0301e48c7e.ctex"]
+source_file="res://assets/textures/neon_sign_7.png"
+dest_files=["res://.godot/imported/neon_sign_7.png-dc8158d58e3cab9ff88118727383da63.ctex"]
 
 [params]
 

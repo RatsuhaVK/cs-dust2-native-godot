@@ -99,7 +99,6 @@ func _ready() -> void:
 	viewmodel_rig = Node3D.new()
 	camera.add_child(viewmodel_rig)
 
-	_build_fp_gloved_hands()
 	_build_muzzle_flash()
 
 	muzzle_light = OmniLight3D.new()
@@ -107,55 +106,10 @@ func _ready() -> void:
 	muzzle_light.light_energy = 0.0
 	muzzle_light.omni_range = 7.5
 	muzzle_light.position = Vector3(0.22, -0.15, -0.85)
+	muzzle_light.visible = not GameConfig.is_mobile
 	camera.add_child(muzzle_light)
 
 	reset_loadout(team, true)
-
-
-func _build_fp_gloved_hands() -> void:
-	fp_hands_root = Node3D.new()
-	viewmodel_rig.add_child(fp_hands_root)
-
-	var glove_mat := StandardMaterial3D.new()
-	glove_mat.albedo_color = Color(0.14, 0.16, 0.20)
-	glove_mat.roughness = 0.72
-	var sleeve_mat := StandardMaterial3D.new()
-	sleeve_mat.albedo_color = Color(0.16, 0.25, 0.38) if team == "CT" else Color(0.42, 0.36, 0.26)
-	sleeve_mat.roughness = 0.82
-
-	# Right forearm + tactical glove gripping handle
-	var r_arm := MeshInstance3D.new()
-	var r_bm := BoxMesh.new()
-	r_bm.size = Vector3(0.085, 0.085, 0.34)
-	r_arm.mesh = r_bm
-	r_arm.material_override = sleeve_mat
-	r_arm.position = Vector3(0.06, -0.11, 0.18)
-	r_arm.rotation = Vector3(-0.18, -0.14, 0.0)
-	fp_hands_root.add_child(r_arm)
-
-	var r_glove := MeshInstance3D.new()
-	var g_bm := BoxMesh.new()
-	g_bm.size = Vector3(0.078, 0.072, 0.105)
-	r_glove.mesh = g_bm
-	r_glove.material_override = glove_mat
-	r_glove.position = Vector3(0.015, -0.045, 0.02)
-	fp_hands_root.add_child(r_glove)
-
-	# Left support forearm + glove cradling handguard
-	var l_arm := MeshInstance3D.new()
-	var l_bm := BoxMesh.new()
-	l_bm.size = Vector3(0.082, 0.082, 0.36)
-	l_arm.mesh = l_bm
-	l_arm.material_override = sleeve_mat
-	l_arm.position = Vector3(-0.18, -0.13, 0.04)
-	l_arm.rotation = Vector3(-0.16, 0.42, 0.08)
-	fp_hands_root.add_child(l_arm)
-
-	var l_glove := MeshInstance3D.new()
-	l_glove.mesh = g_bm
-	l_glove.material_override = glove_mat
-	l_glove.position = Vector3(-0.045, -0.042, -0.16)
-	fp_hands_root.add_child(l_glove)
 
 
 func _build_muzzle_flash() -> void:
