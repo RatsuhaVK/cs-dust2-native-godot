@@ -44,6 +44,17 @@ void sky() {
 	vec3 sky = mix(horizon_col, mid_sky_col, smoothstep(0.0, 0.28, elev));
 	sky = mix(sky, zenith_col, smoothstep(0.24, 0.84, elev));
 
+	// A distant orbital body and its illuminated ring anchor the Terminal-04 skyline.
+	vec3 orbit_dir = normalize(vec3(-0.36, 0.64, -0.68));
+	float orbit_angle = acos(clamp(dot(dir, orbit_dir), -1.0, 1.0));
+	float planet = 1.0 - smoothstep(0.034, 0.038, orbit_angle);
+	float ring = smoothstep(0.040, 0.043, orbit_angle) * (1.0 - smoothstep(0.057, 0.061, orbit_angle));
+	float ring_noise = 0.72 + 0.28 * noise(dir.xz * 210.0 + dir.yy * 73.0);
+	sky = mix(sky, vec3(0.12, 0.30, 0.38), ring * ring_noise * 0.84);
+	sky = mix(sky, vec3(0.025, 0.075, 0.105), planet);
+	float atmosphere = 1.0 - smoothstep(0.038, 0.051, orbit_angle);
+	sky += vec3(0.025, 0.19, 0.24) * atmosphere * (1.0 - planet) * 0.7;
+
 	// Subtle warm diffused daylight break behind the storm clouds
 	vec3 sun_dir = normalize(vec3(0.42, 0.58, 0.34));
 	float sun_glow = pow(max(dot(dir, sun_dir), 0.0), 5.0);
@@ -78,6 +89,10 @@ void sky() {
 			sky = mix(sky, cloud_col, cloud_density * 0.92 * horizon_fade);
 		}
 
+		// Reapply the orbital silhouette above the moving cloud layer.
+		sky = mix(sky, vec3(0.025, 0.075, 0.105), planet);
+		sky += vec3(0.025, 0.19, 0.24) * atmosphere * (1.0 - planet) * 0.7;
+		sky += vec3(0.12, 0.30, 0.38) * ring * ring_noise * 0.84;
 		sky += vec3(0.07, 0.10, 0.18) * lightning_flash * (0.35 + 0.65 * elev);
 		COLOR = min(sky, vec3(0.65, 0.74, 0.86));
 	}

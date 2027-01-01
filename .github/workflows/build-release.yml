@@ -70,7 +70,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
-            VERSION="1.0.0-ci.${GITHUB_RUN_NUMBER}"
+            VERSION="$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' project.godot)"
           fi
           python3 tools/build_patch_manifest.py \
             --version "${VERSION}" \

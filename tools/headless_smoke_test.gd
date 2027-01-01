@@ -1,5 +1,5 @@
 extends Node
-## Automated Headless Verification Suite for CS Dust 2 Native v1.2.0 (Godot 4.8).
+## Automated Headless Verification Suite for CS Dust 2 Native v1.8.0 (Godot 4.8).
 ## Validates all 37 GLBs, 50 ballistic/foley WAVs, 39 exact web PBR/neon/graffiti PNG textures,
 ## 34 Dijkstra waypoints, Mixamo skeletal animations on bots, full Buy Menu (20+ items),
 ## Source physics/damage/spray, single-sheet glass fractures, and exits 0.
@@ -14,7 +14,7 @@ func _fail(msg: String) -> void:
 
 
 func _run_checks() -> void:
-	print("=== CS Dust 2 Native v1.2.0 — Headless Verification ===")
+	print("=== CS Dust 2 Native v1.8.0 — Headless Verification ===")
 
 	# 1. Verify Autoloads & JSON manifests
 	if WeaponCatalog.weapons.size() < 25:
@@ -100,6 +100,9 @@ func _run_checks() -> void:
 		return
 	if world.waypoints.size() != 34:
 		_fail("Expected 34 Dust2 waypoints, got %d" % world.waypoints.size())
+		return
+	if world.holograms.size() != 6:
+		_fail("Expected 6 Terminal-04 holograms, got %d" % world.holograms.size())
 		return
 	if world.doors.size() != 3:
 		_fail("Expected 3 Dust2 futuristic doors, got %d" % world.doors.size())
@@ -260,9 +263,9 @@ func _run_checks() -> void:
 		GameConfig.set_graphics_preset(tier)
 	var callout: String = Dust2World.get_callout(main_inst.player.global_position)
 
-	print("VERIFICATION_PASS: v1.7.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d meshy_relink=OK ws=%s callout=%s" % [
+	print("VERIFICATION_PASS: v1.8.0 weapons=%d weapon_glbs=%d operators=%d wavs=%d pbr_textures=%d waypoints=%d holograms=%d doors=%d reflectors=%d placement_warnings=%d glass_panes=%d bots=%d anim_bots=%d buy_items=%d meshy_relink=OK ws=%s callout=%s" % [
 		WeaponCatalog.weapons.size(), weapon_glb_count, OperatorCatalog.operators.size(),
-		wav_count, expected_textures.size(), world.waypoints.size(), world.doors.size(),
+		wav_count, expected_textures.size(), world.waypoints.size(), world.holograms.size(), world.doors.size(),
 		world.reflectors.size(), world.placement_warnings.size(), world.glass_panes.size(),
 		main_inst.bots.size(), animated_bots, buy_count, NetworkManager.ws_url, callout
 	])

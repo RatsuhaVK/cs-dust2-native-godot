@@ -17,6 +17,7 @@ var bot_difficulties: Array = []
 var glass_panes: Array[ShatterGlassPane] = []
 var doors: Array[AutoSlidingDoor] = []
 var reflectors: Array[PlanarReflector] = []
+var holograms: Array[Node3D] = []
 var placement_warnings: Array[String] = []
 
 var world_env: WorldEnvironment = null
@@ -56,6 +57,7 @@ func build_from_json(json_path: String = "res://data/dust2_map.json") -> void:
 	_build_murals(parsed.get("murals", []))
 	_build_floor_decals(parsed.get("floor_decals", []))
 	_build_neon_signs(parsed.get("neon_signs", []), mats["doorDarkTrim"])
+	_build_holograms(parsed.get("holograms", []))
 	_build_street_lamps(parsed.get("street_lamps", []), mats["trim"], mats["doorDarkTrim"])
 	_build_planar_reflectors()
 	_build_skyline(mats["tower"], mats["neonCyan"], mats["neonMagenta"])
@@ -791,6 +793,59 @@ func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(face)
 		holder.add_child(root)
+
+
+func _build_holograms(entries: Array) -> void:
+	var holder := Node3D.new()
+	holder.name = "TerminalHolograms"
+	add_child(holder)
+
+	var holo_shader: Shader = load("res://shaders/hologram_banner.gdshader")
+	for entry in entries:
+		if not (entry is Dictionary):
+			continue
+		var data: Dictionary = entry
+		var root := Node3D.new()
+		root.name = str(data.get("id", "Hologram"))
+		root.position = Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.0)), float(data.get("z", 0.0)))
+		root.rotation.y = float(data.get("rot_y", 0.0))
+
+		var banner := MeshInstance3D.new()
+		var banner_mesh := QuadMesh.new()
+		banner_mesh.size = Vector2(float(data.get("w", 5.0)), float(data.get("h", 2.0)))
+		banner.mesh = banner_mesh
+		var banner_material := ShaderMaterial.new()
+		banner_material.shader = holo_shader
+		banner_material.set_shader_parameter("banner_texture", _load_tex(str(data.get("tex", ""))))
+		banner_material.set_shader_parameter("tint", Color(str(data.get("color", "#28e0f5"))))
+		banner_material.set_shader_parameter("accent_color", Color(str(data.get("accent", "#ffae42"))))
+		banner_material.set_shader_parameter("opacity", float(data.get("opacity", 0.7)))
+		banner.material_override = banner_material
+		banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(banner)
+
+		var beam_height := float(data.get("cone_height", 3.0))
+		if beam_height > 0.0:
+			var beam := MeshInstance3D.new()
+			var beam_mesh := CylinderMesh.new()
+			beam_mesh.top_radius = 0.025
+			beam_mesh.bottom_radius = 0.72
+			beam_mesh.height = beam_height
+			beam_mesh.radial_segments = 12
+			beam.mesh = beam_mesh
+			var beam_material := ShaderMaterial.new()
+			beam_material.shader = holo_shader
+			beam_material.set_shader_parameter("tint", Color(str(data.get("color", "#28e0f5"))))
+			beam_material.set_shader_parameter("accent_color", Color(str(data.get("accent", "#ffae42"))))
+			beam_material.set_shader_parameter("opacity", float(data.get("opacity", 0.7)))
+			beam_material.set_shader_parameter("beam_mode", true)
+			beam.material_override = beam_material
+			beam.position.y = -beam_height * 0.5
+			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(beam)
+
+		holder.add_child(root)
+		holograms.append(root)
 
 
 func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) -> void:
