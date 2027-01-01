@@ -57,7 +57,7 @@ func build_from_json(json_path: String = "res://data/dust2_map.json") -> void:
 	_build_murals(parsed.get("murals", []))
 	_build_floor_decals(parsed.get("floor_decals", []))
 	_build_neon_signs(parsed.get("neon_signs", []), mats["doorDarkTrim"])
-	_build_holograms(parsed.get("holograms", []))
+	_build_holograms(parsed.get("holograms", []), mats["doorDarkTrim"])
 	_build_street_lamps(parsed.get("street_lamps", []), mats["trim"], mats["doorDarkTrim"])
 	_build_planar_reflectors()
 	_build_skyline(mats["tower"], mats["neonCyan"], mats["neonMagenta"])
@@ -148,7 +148,6 @@ func _create_cinematic_color_lut() -> ImageTexture3D:
 			var g_in: float = float(g_idx) * inv_n
 			for r_idx in N:
 				var r_in: float = float(r_idx) * inv_n
-				# 1. Filmic S-curve contrast
 				var sr: float = r_in * r_in * (3.0 - 2.0 * r_in)
 				var sg: float = g_in * g_in * (3.0 - 2.0 * g_in)
 				var sb: float = b_in * b_in * (3.0 - 2.0 * b_in)
@@ -156,24 +155,20 @@ func _create_cinematic_color_lut() -> ImageTexture3D:
 				var g: float = lerpf(g_in, sg, 0.24)
 				var b: float = lerpf(b_in, sb, 0.24)
 
-				# 2. Luminance-weighted Split-Toning (dark cold slate-blue shadows + warm amber highlights)
 				var luma: float = r * 0.2126 + g * 0.7152 + b * 0.0722
 				var shadow_w: float = clampf((0.48 - luma) / 0.44, 0.0, 1.0)
 				shadow_w = shadow_w * shadow_w * (3.0 - 2.0 * shadow_w)
 				var high_w: float = clampf((luma - 0.50) / 0.48, 0.0, 1.0)
 				high_w = high_w * high_w * (3.0 - 2.0 * high_w)
 
-				# Cold slate-blue shadows
 				r = lerpf(r, r * 0.87, shadow_w * 0.56) + 0.002 * shadow_w
 				g = lerpf(g, g * 0.95, shadow_w * 0.56) + 0.006 * shadow_w
 				b = lerpf(b, b * 1.11, shadow_w * 0.56) + 0.016 * shadow_w
 
-				# Warm golden cinema highlights
 				r = lerpf(r, r * 1.09, high_w * 0.48)
 				g = lerpf(g, g * 1.02, high_w * 0.48)
 				b = lerpf(b, b * 0.91, high_w * 0.48)
 
-				# 3. Controlled cinema vibrance
 				var l2: float = r * 0.2126 + g * 0.7152 + b * 0.0722
 				r = clampf(lerpf(l2, r, 1.10), 0.0, 1.0)
 				g = clampf(lerpf(l2, g, 1.10), 0.0, 1.0)
@@ -201,7 +196,6 @@ func _setup_environment_and_sky() -> void:
 	sky.sky_material = _sky_mat
 	env.sky = sky
 
-	# Moody overcast rainy daylight ACES Filmic tonemapping, Cinema 3D LUT & crisp controlled Bloom (matching web Photo 3!)
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.00
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -218,7 +212,6 @@ func _setup_environment_and_sky() -> void:
 	env.volumetric_fog_density = 0.007
 	env.volumetric_fog_albedo = Color(0.32, 0.42, 0.54)
 
-	# Controlled crisp optical Bloom ONLY on HDR neon signs, car headlights & streetlamp bulbs (never washes out walls/cones!)
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.glow_bloom = 0.12
@@ -238,7 +231,6 @@ func _setup_environment_and_sky() -> void:
 	env.ssr_fade_in = 0.12
 	env.ssr_fade_out = 1.6
 
-	# Cinema Color Grading: dark cold slate shadows + warm golden highlights + film contrast via 3D LUT!
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.0
 	env.adjustment_contrast = 1.05
@@ -281,7 +273,6 @@ func _setup_environment_and_sky() -> void:
 
 
 func _create_pbr_materials() -> Dictionary:
-	# 0. Exact 1:1 Web PBR Cracked Wet Asphalt (512x512 albedo + normal + roughness + puddle/crack mask at 6.0m scale)
 	var asphalt := ShaderMaterial.new()
 	asphalt.shader = load("res://shaders/wet_cracked_asphalt.gdshader")
 	var a_alb := _load_tex("asphalt_albedo.png")
@@ -295,13 +286,11 @@ func _create_pbr_materials() -> Dictionary:
 	asphalt.set_shader_parameter("world_tile_size", 6.0)
 	asphalt.set_shader_parameter("rain_ripple_strength", 0.018 if GameConfig.is_mobile else 0.032)
 
-	# 1. Exact 1:1 Web Neo-Brutalist Rain-Dampened Concrete Walls & Decks
 	var wall := _make_pbr("wall_albedo.png", "wall_normal.png", "wall_roughness.png", 0.82, 0.14, 0.85, Vector3(0.25, 0.25, 0.25))
 	var wall_graphic := _make_pbr("wall_graphic_albedo.png", "wall_normal.png", "wall_roughness.png", 0.72, 0.18, 0.65, Vector3(1.0 / 7.5, 1.0 / 4.2, 1.0 / 7.5))
 	var tunnel := _make_pbr("tunnel_albedo.png", "tunnel_normal.png", "", 0.76, 0.16, 0.90, Vector3(1.0 / 4.5, 0.25, 1.0 / 4.5))
 	var tile := _make_pbr("deck_albedo.png", "deck_normal.png", "deck_roughness.png", 0.85, 0.22, 0.95, Vector3(1.0 / 4.5, 1.0 / 4.5, 1.0 / 4.5))
 
-	# 2. Exact 1:1 Web Crates, ISO Containers, Blast Doors & Skyscrapers
 	var crate := _make_pbr("crate_wood_albedo.png", "crate_wood_normal.png", "", 0.72, 0.08, 0.85)
 	var metal_crate := _make_pbr("crate_metal_albedo.png", "crate_metal_normal.png", "titanium_scratched_roughness.png", 0.50, 0.54, 1.05)
 	var container := _make_pbr("container_albedo.png", "container_normal.png", "titanium_scratched_roughness.png", 0.46, 0.58, 1.15)
@@ -311,29 +300,25 @@ func _create_pbr_materials() -> Dictionary:
 	var tower := _make_pbr("skyscraper_facade.png", "", "", 0.55, 0.25)
 	tower.uv1_scale = Vector3(1.0, 2.0, 1.0)
 
-	# 3. High-Detail PBR 2x2 Twill Carbon Fiber Weave + Micro-Scratches (Cyber-Car hood/roof/spoiler/chassis & tactical trim!)
 	var carbon := _make_pbr("carbon_albedo.png", "carbon_normal.png", "carbon_roughness.png", 0.30, 0.42, 1.15, Vector3(0.85, 0.85, 0.85))
 	carbon.clearcoat_enabled = true
 	carbon.clearcoat = 0.68
 	carbon.clearcoat_roughness = 0.14
 
-	# 4. Scratched Brushed Gunmetal Titanium Trim (door housings, lamp poles, neon bezels)
 	var trim := _make_pbr("titanium_scratched_albedo.png", "titanium_scratched_normal.png", "titanium_scratched_roughness.png", 0.44, 0.70, 0.95, Vector3(0.6, 0.6, 0.6))
 	var door_dark := _make_pbr("titanium_scratched_albedo.png", "titanium_scratched_normal.png", "titanium_scratched_roughness.png", 0.40, 0.74, 1.0, Vector3(0.75, 0.75, 0.75))
 	door_dark.albedo_color = Color(0.78, 0.84, 0.92)
 
-	# 5. Scratched Metallic Rain-Slicked Cyber-Car Paint with Panel Seams & Clearcoat!
 	var blue_car := _make_pbr("car_paint_albedo.png", "car_paint_normal.png", "car_paint_roughness.png", 0.28, 0.76, 0.95, Vector3(0.45, 0.45, 0.45))
 	blue_car.clearcoat_enabled = true
 	blue_car.clearcoat = 0.78
 	blue_car.clearcoat_roughness = 0.10
 
 	var car_tire := StandardMaterial3D.new()
-	car_tire.albedo_color = Color(0.067, 0.078, 0.102) # 0x11141a
+	car_tire.albedo_color = Color(0.067, 0.078, 0.102)
 	car_tire.roughness = 0.86
 	car_tire.metallic = 0.08
 
-	# Exact 1:1 Web Rain-Streaked Single-Sheet Architectural Glass
 	_shared_glass_mat = StandardMaterial3D.new()
 	_shared_glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_shared_glass_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
@@ -377,17 +362,11 @@ func _append_box_to_st(st: SurfaceTool, min_v: Vector3, max_v: Vector3) -> void:
 	var x0 := min_v.x; var x1 := max_v.x
 	var y0 := min_v.y; var y1 := max_v.y
 	var z0 := min_v.z; var z1 := max_v.z
-	# +Z front
 	_add_uv_quad(st, Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y0, z1), Vector3(x0, y0, z1), Vector3(0, 0, 1))
-	# -Z back
 	_add_uv_quad(st, Vector3(x1, y1, z0), Vector3(x0, y1, z0), Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(0, 0, -1))
-	# +X right
 	_add_uv_quad(st, Vector3(x1, y1, z1), Vector3(x1, y1, z0), Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(1, 0, 0))
-	# -X left
 	_add_uv_quad(st, Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x0, y0, z1), Vector3(x0, y0, z0), Vector3(-1, 0, 0))
-	# +Y top
 	_add_uv_quad(st, Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1), Vector3(0, 1, 0))
-	# -Y bottom
 	_add_uv_quad(st, Vector3(x0, y0, z1), Vector3(x1, y0, z1), Vector3(x1, y0, z0), Vector3(x0, y0, z0), Vector3(0, -1, 0))
 
 
@@ -406,7 +385,6 @@ func _build_solids_batched(solids: Array, mats: Dictionary) -> void:
 	static_body.name = "Dust2StaticGeometry"
 	add_child(static_body)
 
-	# Batch all 425 static map boxes by (mat_key, cast_shadow) -> ~15 single GPU draw calls!
 	var batches: Dictionary = {}
 	for s in solids:
 		var min_x: float = float(s["min_x"]); var max_x: float = float(s["max_x"])
@@ -450,8 +428,6 @@ func _build_ramps(ramps: Array, mats: Dictionary) -> void:
 	var ramp_body := StaticBody3D.new()
 	ramp_body.name = "Dust2Ramps"
 	add_child(ramp_body)
-
-	# Batch ramps by material ("tile" concrete deck vs "floor" cracked wet asphalt!)
 	var ramp_batches: Dictionary = {}
 	for r in ramps:
 		var min_x: float = float(r["min_x"]); var max_x: float = float(r["max_x"])
@@ -476,7 +452,6 @@ func _build_ramps(ramps: Array, mats: Dictionary) -> void:
 		var b11 := Vector3(max_x, base_y, max_z)
 		var b01 := Vector3(min_x, base_y, max_z)
 
-		# Individual collision shape for accurate ramp physics
 		var st_col := SurfaceTool.new()
 		st_col.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_add_world_uv_quad(st_col, t00, t10, t11, t01, uv_scale)
@@ -605,7 +580,6 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 		var w: float = max_x - min_x
 		var l: float = max_z - min_z
 
-		# 4 rubber tires flush on the wet asphalt (y = fy..fy+0.64)
 		for wx in [min_x + 0.10, max_x - 0.10]:
 			for wz in [min_z + 1.05, max_z - 1.05]:
 				var tire := MeshInstance3D.new()
@@ -617,22 +591,17 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 				tire.rotation.z = PI * 0.5
 				holder.add_child(tire)
 
-		# PBR Carbon Fiber Aerodynamic Hood, Front Splitter, Side Skirts & Rear Wing Spoiler!
 		var carbon_st := SurfaceTool.new()
 		carbon_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		# Carbon hood overlay facing forward direction
 		var hood_z0: float = (cz + 0.35) if dir_z > 0.0 else (min_z + 0.12)
 		var hood_z1: float = (max_z - 0.12) if dir_z > 0.0 else (cz - 0.35)
 		_append_box_to_st(carbon_st, Vector3(min_x + 0.22, fy + 1.17, hood_z0), Vector3(max_x - 0.22, fy + 1.23, hood_z1))
-		# Carbon aero roof cap over cabin
 		_append_box_to_st(carbon_st, Vector3(min_x + 0.36, fy + 1.72, cz - l * 0.22), Vector3(max_x - 0.36, fy + 1.79, cz + l * 0.22))
-		# Carbon side skirts & front splitter grounding chassis cleanly above asphalt
 		var split_z0: float = (max_z - 0.18) if dir_z > 0.0 else (min_z - 0.16)
 		var split_z1: float = (max_z + 0.16) if dir_z > 0.0 else (min_z + 0.18)
 		_append_box_to_st(carbon_st, Vector3(min_x - 0.03, fy + 0.16, split_z0), Vector3(max_x + 0.03, fy + 0.28, split_z1))
 		_append_box_to_st(carbon_st, Vector3(min_x - 0.04, fy + 0.18, min_z + 0.45), Vector3(min_x + 0.08, fy + 0.34, max_z - 0.45))
 		_append_box_to_st(carbon_st, Vector3(max_x - 0.08, fy + 0.18, min_z + 0.45), Vector3(max_x + 0.04, fy + 0.34, max_z - 0.45))
-		# Rear carbon spoiler blade + dual struts
 		var wing_z: float = (min_z + 0.34) if dir_z > 0.0 else (max_z - 0.34)
 		_append_box_to_st(carbon_st, Vector3(min_x + 0.12, fy + 1.44, wing_z - 0.16), Vector3(max_x - 0.12, fy + 1.52, wing_z + 0.16))
 		_append_box_to_st(carbon_st, Vector3(min_x + 0.56, fy + 1.16, wing_z - 0.06), Vector3(min_x + 0.68, fy + 1.44, wing_z + 0.06))
@@ -659,7 +628,6 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 			hl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(hl)
 
-			# Crisp optical bloom halo around each cyber-car headlight
 			var hl_halo := _make_glow_halo(Color(1.0, 0.93, 0.80, 0.34), 0.85, 1.45)
 			hl_halo.position = Vector3(hx, hl_y, front_z + dir_z * 0.12)
 			hl_halo.layers = 1 << 2
@@ -688,7 +656,6 @@ func _build_cyber_cars(cars: Array, mats: Dictionary) -> void:
 			beam.rotation.x = (-PI * 0.52) if dir_z > 0.0 else (PI * 0.52)
 			holder.add_child(beam)
 
-		# Warm headlight pool lighting the wet road in front of the car (PC only to protect Mobile 8-light limit!)
 		if not GameConfig.is_mobile:
 			var light := OmniLight3D.new()
 			light.light_color = Color(1.0, 0.90, 0.72)
@@ -703,7 +670,6 @@ func _build_murals(murals: Array) -> void:
 	var holder := Node3D.new()
 	holder.name = "GraffitiMurals"
 	add_child(holder)
-
 	var mat_cache: Dictionary = {}
 	for m in murals:
 		var mkey: String = str(m.get("mural", "wildstyle"))
@@ -756,7 +722,6 @@ func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 	var holder := Node3D.new()
 	holder.name = "HDRNeonSigns"
 	add_child(holder)
-
 	for i in signs.size():
 		var ns: Dictionary = signs[i]
 		var w: float = float(ns["w"])
@@ -765,7 +730,6 @@ func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 		root.position = Vector3(float(ns["x"]), float(ns["y"]), float(ns["z"]))
 		root.rotation.y = float(ns.get("rot_y", 0.0))
 
-		# Scratched dark titanium housing behind the glowing neon signboard
 		var back := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(w + 0.16, h + 0.16, 0.14)
@@ -775,7 +739,6 @@ func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 		back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(back)
 
-		# Exact 1:1 512x160 web neon sign canvas texture boosted into HDR (>1.85) for soft Bloom & vivid puddle reflection!
 		var tex_name: String = str(ns.get("tex", "neon_sign_%d.png" % i))
 		var tex := _load_tex(tex_name)
 		var face := MeshInstance3D.new()
@@ -795,55 +758,74 @@ func _build_neon_signs(signs: Array, housing_mat: Material) -> void:
 		holder.add_child(root)
 
 
-func _build_holograms(entries: Array) -> void:
+func _build_holograms(entries: Array, housing_mat: Material) -> void:
+	if entries.is_empty():
+		return
 	var holder := Node3D.new()
-	holder.name = "TerminalHolograms"
+	holder.name = "HologramBanners"
 	add_child(holder)
+	var holo_shader := load("res://shaders/hologram_banner.gdshader")
+	var cone_shader := load("res://shaders/volumetric_rain_cone.gdshader")
 
-	var holo_shader: Shader = load("res://shaders/hologram_banner.gdshader")
-	for entry in entries:
-		if not (entry is Dictionary):
-			continue
-		var data: Dictionary = entry
+	for i in entries.size():
+		var hg: Dictionary = entries[i]
+		var w: float = float(hg.get("w", 5.6))
+		var h: float = float(hg.get("h", 2.1))
+		var cone_h: float = float(hg.get("cone_height", 3.0))
+		var main_col := Color(str(hg.get("color", "#28e0f5")))
+		var acc_col := Color(str(hg.get("accent", "#ffae42")))
+
 		var root := Node3D.new()
-		root.name = str(data.get("id", "Hologram"))
-		root.position = Vector3(float(data.get("x", 0.0)), float(data.get("y", 0.0)), float(data.get("z", 0.0)))
-		root.rotation.y = float(data.get("rot_y", 0.0))
+		root.name = str(hg.get("id", "holo_%d" % i))
+		root.position = Vector3(float(hg["x"]), float(hg["y"]), float(hg["z"]))
+		root.rotation.y = float(hg.get("rot_y", 0.0))
 
-		var banner := MeshInstance3D.new()
-		var banner_mesh := QuadMesh.new()
-		banner_mesh.size = Vector2(float(data.get("w", 5.0)), float(data.get("h", 2.0)))
-		banner.mesh = banner_mesh
-		var banner_material := ShaderMaterial.new()
-		banner_material.shader = holo_shader
-		banner_material.set_shader_parameter("banner_texture", _load_tex(str(data.get("tex", ""))))
-		banner_material.set_shader_parameter("tint", Color(str(data.get("color", "#28e0f5"))))
-		banner_material.set_shader_parameter("accent_color", Color(str(data.get("accent", "#ffae42"))))
-		banner_material.set_shader_parameter("opacity", float(data.get("opacity", 0.7)))
-		banner.material_override = banner_material
-		banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(banner)
+		var emitter := MeshInstance3D.new()
+		var em_mesh := BoxMesh.new()
+		em_mesh.size = Vector3(w * 0.34, 0.22, 0.42)
+		emitter.mesh = em_mesh
+		emitter.material_override = housing_mat
+		emitter.position = Vector3(0.0, -cone_h, 0.0)
+		emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(emitter)
 
-		var beam_height := float(data.get("cone_height", 3.0))
-		if beam_height > 0.0:
-			var beam := MeshInstance3D.new()
-			var beam_mesh := CylinderMesh.new()
-			beam_mesh.top_radius = 0.025
-			beam_mesh.bottom_radius = 0.72
-			beam_mesh.height = beam_height
-			beam_mesh.radial_segments = 12
-			beam.mesh = beam_mesh
-			var beam_material := ShaderMaterial.new()
-			beam_material.shader = holo_shader
-			beam_material.set_shader_parameter("tint", Color(str(data.get("color", "#28e0f5"))))
-			beam_material.set_shader_parameter("accent_color", Color(str(data.get("accent", "#ffae42"))))
-			beam_material.set_shader_parameter("opacity", float(data.get("opacity", 0.7)))
-			beam_material.set_shader_parameter("beam_mode", true)
-			beam.material_override = beam_material
-			beam.position.y = -beam_height * 0.5
-			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(beam)
+		if cone_shader:
+			var cone := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = w * 0.48
+			cm.bottom_radius = 0.18
+			cm.height = cone_h
+			cm.radial_segments = 16
+			cm.cap_top = false
+			cm.cap_bottom = false
+			cone.mesh = cm
+			var cmat := ShaderMaterial.new()
+			cmat.shader = cone_shader
+			cmat.set_shader_parameter("cone_color", main_col)
+			cmat.set_shader_parameter("opacity", 0.09)
+			cone.material_override = cmat
+			cone.position = Vector3(0.0, -cone_h * 0.5, 0.0)
+			cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(cone)
 
+		var panel := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(w, h)
+		panel.mesh = qm
+		panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if holo_shader:
+			var hmat := ShaderMaterial.new()
+			hmat.shader = holo_shader
+			var tex_name: String = str(hg.get("tex", "neon_sign_%d.png" % (i % 9)))
+			var tex := _load_tex(tex_name)
+			if tex:
+				hmat.set_shader_parameter("banner_tex", tex)
+			hmat.set_shader_parameter("primary_color", main_col)
+			hmat.set_shader_parameter("accent_color", acc_col)
+			hmat.set_shader_parameter("opacity", float(hg.get("opacity", 0.70)))
+			hmat.set_shader_parameter("time_offset", float(i) * 1.73)
+			panel.material_override = hmat
+		root.add_child(panel)
 		holder.add_child(root)
 		holograms.append(root)
 
@@ -853,7 +835,6 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 	holder.name = "StreetLamps"
 	add_child(holder)
 	var cone_shader := load("res://shaders/volumetric_rain_cone.gdshader")
-
 	var pole_st := SurfaceTool.new(); pole_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hood_st := SurfaceTool.new(); hood_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var mobile_lights_added: int = 0
@@ -888,13 +869,11 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(bulb)
 
-		# Subtle optical bloom halo strictly around the lamp bulb (never washes out walls!)
 		var bulb_halo := _make_glow_halo(Color(col.r, col.g, col.b, 0.28), 0.85, 1.35)
 		bulb_halo.position = Vector3(lx, ly - 0.16, lz)
 		bulb_halo.layers = 1 << 2
 		holder.add_child(bulb_halo)
 
-		# Delicate atmospheric Volumetric Rain-Lit Light Cone matching web Photo 3!
 		var cone := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.24; cm.bottom_radius = float(l.get("cone_radius", 3.2))
@@ -908,11 +887,10 @@ func _build_street_lamps(lamps: Array, metal_mat: Material, hood_mat: Material) 
 		cmat.set_shader_parameter("opacity", clampf(float(l.get("cone_opacity", 0.14)) * 0.65, 0.09, 0.13))
 		cone.material_override = cmat
 		cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cone.layers = 1 << 2 # Layer 3: skipped in planar reflections to avoid overdraw!
+		cone.layers = 1 << 2
 		cone.position = Vector3(lx, fy + cm.height * 0.5, lz)
 		holder.add_child(cone)
 
-		# Respect Mobile Vulkan 8-OmniLight-per-mesh hardware limit: 6 on PC, max 3 static lamps on Mobile!
 		if bool(l.get("with_light", true)):
 			var allow_light: bool = (not GameConfig.is_mobile) or (mobile_lights_added < 3)
 			if allow_light:
@@ -949,7 +927,6 @@ func _build_planar_reflectors() -> void:
 	var asphalt_normal := _load_tex("asphalt_normal.png")
 	var res: int = 192 if GameConfig.is_mobile else 448
 
-	# Exact 10 web flatRoadRects at y = 0.016 (excludes sunken CT Spawn, Pit & Lower B!)
 	var flat_road_rects := [
 		[-52.0, 52.0,  -52.0, -27.0],
 		[-52.0, 3.5,   -27.0, -16.0],
@@ -980,7 +957,6 @@ func _build_planar_reflectors() -> void:
 	holder.add_child(main_refl)
 	reflectors.append(main_refl)
 
-	# Elevated Bombsite A wet deck reflector (enabled on PC; skipped on Mobile to save a SubViewport pass for 60 FPS!)
 	if not GameConfig.is_mobile:
 		var site_a_refl := PlanarReflector.new()
 		site_a_refl.name = "BombsiteAWetDeckReflector"
@@ -1006,7 +982,6 @@ func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) 
 	holder.name = "MetropolisSkyline"
 	add_child(holder)
 
-	# Exact 18 web skyscrapers (14 ring + 4 outer mega-towers), batched into 3 single draw calls!
 	var towers := [
 		[-68, -66, 14, 58], [-32, -74, 16, 72], [8, -78, 18, 84], [46, -70, 15, 64], [74, -56, 14, 60],
 		[76, -16, 16, 76], [72, 22, 15, 68], [68, 62, 16, 62],
@@ -1036,7 +1011,6 @@ func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) 
 	c_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(c_mi)
 
-	# 4 Translucent Cyan Skybridges linking outer metropolis towers
 	var bridge_st := SurfaceTool.new(); bridge_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bridges := [
 		[0.0, 26.0, -74.0, 75.0, 1.1, 1.75],
@@ -1056,8 +1030,6 @@ func _build_skyline(tower_mat: Material, cyan_mat: Material, mag_mat: Material) 
 	b_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(b_mi)
 
-	# Iconic glowing futuristic ring halo in the overcast skyline!
-	# NOTE: Godot TorusMesh lies in XZ plane whereas Three.js TorusGeometry lies in XY plane -> add PI*0.5!
 	var halo := MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 90.85
@@ -1117,7 +1089,6 @@ func _build_rain_system() -> void:
 	pmat.gravity = Vector3.ZERO
 	rain_particles.process_material = pmat
 
-	# Razor-thin vertical rain streaks (matching web LineSegments — never thick white planks!)
 	var drop := QuadMesh.new()
 	drop.size = Vector2(0.0055, 0.54)
 	var dmat := StandardMaterial3D.new()
@@ -1141,9 +1112,6 @@ func update_planar_reflections(main_cam: Camera3D) -> void:
 			refl.update_reflection(main_cam)
 
 
-## Exact Native Port of Web validateObstaclePlacement():
-## Verifies that NO container, crate, step, car undercarriage, or glass obstacle sits on a sloped ramp
-## or floats with a void gap above its supporting floor/ground!
 func validate_obstacle_placement(solids: Array, ramps: Array) -> void:
 	placement_warnings.clear()
 	var prop_tags := ["container", "crate", "car", "step", "glass_obstacle"]
@@ -1156,7 +1124,6 @@ func validate_obstacle_placement(solids: Array, ramps: Array) -> void:
 		var s_min_y: float = float(s["min_y"]); var s_max_y: float = float(s["max_y"])
 		var s_min_z: float = float(s["min_z"]); var s_max_z: float = float(s["max_z"])
 
-		# 1. Verify zero unintended overlap with any sloped ramp at matching elevation
 		for r in ramps:
 			var ox: float = minf(s_max_x, float(r["max_x"])) - maxf(s_min_x, float(r["min_x"]))
 			var oz: float = minf(s_max_z, float(r["max_z"])) - maxf(s_min_z, float(r["min_z"]))
@@ -1166,7 +1133,6 @@ func validate_obstacle_placement(solids: Array, ramps: Array) -> void:
 				if s_min_y <= r_max_y + 0.5 and s_max_y >= r_min_y - 0.1:
 					placement_warnings.append("Prop (%s) overlaps ramp at X[%.1f..%.1f] Z[%.1f..%.1f]" % [tag, s_min_x, s_max_x, s_min_z, s_max_z])
 
-		# 2. Verify all 4 bottom corners have flush solid ground support (zero void gap > 0.16m!)
 		var corners := [
 			Vector2(s_min_x + 0.08, s_min_z + 0.08),
 			Vector2(s_max_x - 0.08, s_min_z + 0.08),
@@ -1228,7 +1194,6 @@ func apply_explosion_to_glass(origin: Vector3, blast_type: String = "he", fx_man
 	for pane in glass_panes:
 		if pane.fully_destroyed:
 			continue
-		# Closest point on this glass pane to blast origin
 		var local_orig: Vector3 = pane.to_local(origin)
 		var clamped_local := Vector3(
 			clampf(local_orig.x, -pane.span_u * 0.5, pane.span_u * 0.5),
@@ -1241,7 +1206,6 @@ func apply_explosion_to_glass(origin: Vector3, blast_type: String = "he", fx_man
 			continue
 
 		var dmg: float = max_dmg * pow(1.0 - dist / blast_radius, falloff_exp)
-		# Concrete wall occlusion check dampens blast overpressure to 25%
 		if space != null and dist > 0.8:
 			var q := PhysicsRayQueryParameters3D.create(origin, closest_world)
 			var hit := space.intersect_ray(q)
